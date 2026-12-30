@@ -161,7 +161,7 @@ dialog .df{position:sticky;bottom:0;background:var(--panel);border-top:1px solid
 #ed canvas{touch-action:none;display:block;cursor:crosshair}
 #ed .tx{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;width:min(560px,calc(100% - 24px));background:#fff;border:1px solid var(--line2);box-shadow:0 8px 28px rgba(18,24,33,.18);padding:10px;border-radius:10px}
 #ed .tx input{background:#fff;color:#111}
-#toast{position:fixed;right:24px;bottom:24px;width:max-content;background:#121821;color:#fff;border-radius:10px;padding:13px 20px;z-index:90;max-width:min(560px,calc(100vw - 28px));font-size:15.5px;box-shadow:0 6px 24px rgba(0,0,0,.35);border:1px solid #121821}
+#toast{position:fixed;pointer-events:none;right:24px;bottom:24px;width:max-content;background:#121821;color:#fff;border-radius:10px;padding:13px 20px;z-index:90;max-width:min(560px,calc(100vw - 28px));font-size:15.5px;box-shadow:0 6px 24px rgba(0,0,0,.35);border:1px solid #121821}
 #toast.err{background:#8f0d20}
 .empty{border:1.5px dashed var(--line2);border-radius:12px;padding:30px 20px;text-align:center;color:var(--muted);display:grid;gap:12px;justify-items:center}
 .empty b{color:var(--ink);font-size:18px}
@@ -239,6 +239,26 @@ dialog .df{position:sticky;bottom:0;background:var(--panel);border-top:1px solid
 @media (prefers-reduced-motion:reduce){.c-visor,.c-flash,.c-marca,.c-buraco{opacity:0}.p4 i{transform:none}}
 @media(max-width:1080px){.ini{grid-template-columns:1fr}.ini-c{order:-1;min-height:0;aspect-ratio:790/600}.sn{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.ini-t{padding:24px 18px 22px;gap:14px}.ini-t .btn{width:100%}.p4{grid-template-columns:repeat(2,minmax(0,1fr))}.sn>div{gap:10px}.sn svg{width:48px;height:48px}.sn b{font-size:15px}}
+.ini.tem{min-height:min(500px,calc(100vh - 330px))}.ini.tem .ini-t{padding-block:clamp(30px,3vw,42px);gap:14px}.ini.tem .ini-t h1{font-size:clamp(28px,2.6vw,38px)}
+.atr{display:grid;gap:16px}.atg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.atc{appearance:none;cursor:pointer;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:0 0 14px;display:flex;flex-direction:column;gap:6px}
+.atc:hover{border-color:var(--ink)}.atc>:not(.im){margin-inline:14px}.atc .im{position:relative;aspect-ratio:16/10;background:var(--line);margin-bottom:6px}.atc .im{flex:none;overflow:hidden}.atc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.atc em{position:absolute;left:10px;bottom:10px;background:#c8102e;color:#fff;font-style:normal;font-weight:650;font-size:14px;border-radius:5px;padding:2px 9px}.atc i{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.72);color:#fff;font-style:normal;font-size:13px;border-radius:4px;padding:1px 7px}
+.atc b{line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.atc .ds{flex:1;color:var(--muted);font-size:14.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.atc>span:last-child{margin-top:auto}
+@media(max-width:1080px){.atg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.atg{gap:12px}.atc>:not(.im){margin-inline:10px}.atc .ds{display:none}.ini.tem{min-height:0}}
+#cam{position:fixed;inset:0;z-index:55;background:#000;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#cam .ct{display:flex;gap:10px;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+#cam .tb{appearance:none;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.4);color:#fff;border-radius:8px;min-height:46px;min-width:74px;padding:4px 14px;font-weight:600;font-size:15px;cursor:pointer}
+#cam select{width:auto;max-width:62vw;background:#fff;color:#121821}
+#cam .cv{position:relative;overflow:hidden;display:grid;place-items:center}
+#cam video{width:100%;height:100%;object-fit:contain;display:block}
+#cam .cm{position:absolute;inset:auto 20px;text-align:center;display:grid;gap:12px;justify-items:center}#cam .cm b{font-size:20px}#cam .cm .row{justify-content:center}#cam .cm .btn:not(.p){background:#fff;color:#121821}
+#cam .rel{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.68);font-weight:600;font-size:16px;border-radius:5px;padding:4px 10px;font-variant-numeric:tabular-nums}
+#cam .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#cam .fl.on{animation:fl .3s}@keyframes fl{from{opacity:.85}}
+#cam .cb{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 20px calc(18px + env(safe-area-inset-bottom,0px))}
+#cam .disp{appearance:none;width:78px;height:78px;border-radius:50%;border:4px solid #fff;background:transparent;padding:5px;cursor:pointer}#cam .disp i{display:block;width:100%;height:100%;border-radius:50%;background:#fff}#cam .disp:active i{transform:scale(.9)}#cam .disp:disabled{opacity:.35}
+#cam .ctn{appearance:none;border:0;background:none;padding:0;justify-self:start;position:relative;width:62px;height:62px;cursor:pointer}#cam .ctn img{width:62px;height:62px;object-fit:cover;border-radius:8px;border:2px solid #fff;display:block}#cam .ctn b{position:absolute;right:-8px;top:-8px;background:var(--accent);color:#fff;border-radius:12px;min-width:24px;padding:0 6px;font-size:14px;line-height:24px}
+#cam #camV{justify-self:end}
 .app.vazia{grid-template-columns:minmax(0,1fr)}.app.vazia .rail{display:none}
 </style>
 </head>
@@ -255,6 +275,7 @@ dialog .df{position:sticky;bottom:0;background:var(--panel);border-top:1px solid
 </div>
 <dialog id="dlg"></dialog>
 <div id="ed" hidden></div>
+<div id="cam" hidden role="dialog" aria-label="Câmara"></div>
 <div id="toast" role="status" hidden></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fGal" accept="image/*" multiple hidden>
@@ -439,7 +460,7 @@ let dbp,mem=new Map(),semDB=false;
 const db=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open('seguranca-ativa',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function kv(m,k,v){try{const d=await db();return await new Promise((ok,no)=>{const t=d.transaction('kv',m==='get'?'readonly':'readwrite'),o=t.objectStore('kv'),q=m==='get'?o.get(k):m==='put'?o.put(v,k):o.delete(k);if(m==='get')q.onsuccess=()=>ok(q.result);else t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||q.error)})}
   catch(e){if(m==='put')mem.set(k,v);if(m!=='get'&&!semDB){semDB=true;toast('Este browser não está a guardar os dados ('+(e?.name||'erro')+'). Guarda uma cópia de segurança antes de fechar.',1)}return mem.get(k)}}
-const VAZIO=()=>({v:1,cur:'',works:[],photos:[],regs:[],reps:[],docs:[],sugs:[],draft:null,backup:''});
+const VAZIO=()=>({v:1,cur:'',works:[],photos:[],regs:[],reps:[],docs:[],sugs:[],docsLink:[],draft:null,backup:''});
 let S=VAZIO(),U={v:'inicio',step:0,sel:new Set(),selMode:false,fs:'',fk:'',q:'',tema:-1,kt:'regras',rep:'',ss:'semana'},tSave;
 const save=()=>{clearTimeout(tSave);tSave=setTimeout(flush,350)};
 const flush=()=>{clearTimeout(tSave);return kv('put','S',S)};
@@ -533,7 +554,7 @@ function porSitio(l){const o=[...W().sitios,...new Set(l.map(r=>r.sitio).filter(
 const VISTA={
 semana(){const w=W(),a=segunda(),b=dia(a,6),l=regW(),ab=l.filter(aberta),nov=l.filter(r=>r.ts&&r.ts.slice(0,10)>=a),at=ab.filter(atrasado),fs=fotosW().filter(p=>p.ts&&p.ts.slice(0,10)>=a&&p.ts.slice(0,10)<=b),d=rascunho(),n=d?d.num:(ultimo()?.num||0)+1;
   const sh=U.ss==='atraso'?at:U.ss==='novos'?nov:U.ss==='fechados'?l.filter(r=>!aberta(r)):ab;
-  return `<div class="head"><div><h1>Semana</h1><p>De ${mm(a).slice(0,5)} a ${mm(b)}. ${d?`O relatório n.º ${n} está em preparação.`:`O próximo relatório é o n.º ${n}. Parte do n.º ${n-1} e junta o que registares esta semana.`}</p></div><div class="row"><button class="btn" data-a="${d?'continuar':'gerar'}">${ic('relatorio')}${d?'Continuar relatório':'Gerar relatório'}</button><button class="btn p" data-a="vai" data-v="captura">${ic('captura')}Registar no local</button></div></div>
+  return `<div class="head"><div><h1>Semana</h1><p>De ${mm(a).slice(0,5)} a ${mm(b)}. ${d?`O relatório n.º ${n} está em preparação.`:`O próximo relatório é o n.º ${n}. Parte do n.º ${n-1} e junta o que registares esta semana.`}</p></div><div class="row"><button class="btn" data-a="${d?'continuar':'gerar'}">${ic('relatorio')}${d?'Continuar relatório':'Gerar relatório'}</button><button class="btn p" data-a="local">${ic('captura')}Registar no local</button></div></div>
   <section class="kpi"><div><b>${fs.length}</b><span>fotografias esta semana</span></div><div><b>${nov.length}</b><span>registos novos</span></div><div><b>${ab.length}</b><span>anomalias em aberto</span></div><div class="${at.length?'bad':''}"><b>${at.length}</b><span>fora do prazo</span></div></section>
   <div class="chips">${[['semana','Em aberto'],['atraso','Fora do prazo'],['novos','Novos esta semana'],['fechados','Resolvidos e boas práticas']].map(([k,t])=>`<button class="chip" data-a="ss" data-v="${k}" aria-pressed="${U.ss===k}">${t}</button>`).join('')}</div>
   ${sh.length?porSitio(sh):'<div class="empty"><b>Nada nesta lista</b></div>'}`},
@@ -649,7 +670,7 @@ const relA=()=>S.reps.find(x=>x.id===U.rep),toca=r=>{r.u=Date.now();save()};let 
 const A={
  vai:d=>vai(d.v),fecha,ss:d=>{U.ss=d.v;render()},tema:d=>{U.tema=+d.v;render()},kt:d=>{U.kt=d.v;render()},
  importar:()=>$('#fImp').click(),novaObra,
- cam:d=>{paraK=d.k||'draft';flush();$('#fCam').click()},gal:d=>{paraK=d.k||'draft';$('#fGal').click()},gal2:()=>{paraK='galeria';$('#fGal').click()},
+ cam:d=>abreCam(d.k||'draft'),local:()=>{vai('captura');if(matchMedia('(pointer:coarse)').matches)abreCam('draft')},gal:d=>{paraK=d.k||'draft';$('#fGal').click()},gal2:()=>{paraK='galeria';$('#fGal').click()},
  dsit:d=>{S.draft.sitio=S.draft.sitio===d.v?'':d.v;S.lastSit=S.draft.sitio;S.draft.ph.map(foto).forEach(p=>{if(p){p.sitio=S.draft.sitio;p.u=Date.now()}});save();render()},
  novoSitio:()=>abre('Outro sítio','<label class="f">Nome do sítio<input type="text" id="ns" placeholder="Ex.: Piso -02, rampa norte"></label>','<button class="btn" data-a="fecha">Cancelar</button><button class="btn p" data-a="novoSitioOk">Adicionar</button>'),
  novoSitioOk:()=>{const v=$('#ns').value.trim();if(!v)return;const w=W();if(!w.sitios.includes(v))w.sitios.push(v);w.u=Date.now();if(S.draft)S.draft.sitio=v;S.lastSit=v;fecha()},
@@ -708,12 +729,55 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset,c=d.c;
   else if(c==='gde'||c==='gate'){if(!t.value)return;U.g[c.slice(1)]=t.value;pre(U.g);corpoGerar()}
   else if(c==='isit'){const r=S.regs.find(x=>x.id===d.id);r.sitio=t.value;r.ph.map(foto).forEach(p=>{if(p){p.sitio=t.value;p.u=Date.now()}});toca(r);manter()}
   else if(c==='fts'||c==='fsi'||c==='faz'){const p=foto(d.id);if(c==='fts'){if(!t.value)return;p.ts=t.value.slice(0,16);p.src='manual'}else if(c==='fsi')p.sitio=t.value;else p.frame=t.checked?'azul':'';toca(p);fotoFinal(p,1200).then(f=>{const g=$('#fg');if(g)g.src=f.src})}});
-async function recebe(inp,cam){const l=[...inp.files];inp.value='';if(!l.length)return;const er=[],k=paraK;let n=0;if(l.length>1)toast('A preparar '+l.length+' fotografias…');for(const f of l){try{const p=await novaFoto(f,cam);n++;if(k==='galeria')p.sitio='';else{const r=k==='draft'?(S.draft??=novoReg()):alvo('reg');if(r){r.ph.push(p.id);p.sitio=r.sitio;if(k==='reg')p.reg=r.id;r.u=Date.now()}}}catch(e){er.push(e.message)}}await flush();k==='reg'&&U.reg?abreReg(U.reg):render();if(er.length)toast(er.join(' '),1);else toast(pl(n,'fotografia guardada','fotografias guardadas'))}
+async function recebe(inp,cam){const l=[...inp.files];inp.value='';if(!l.length)return;const er=[],k=paraK;let n=0;if(l.length>1)toast('A preparar '+l.length+' fotografias…');for(const f of l){try{const p=await novaFoto(f,cam);n++;if(k==='galeria')p.sitio='';else{const r=k==='draft'?(S.draft??=novoReg()):S.regs.find(x=>x.id===(U.reg||U.camReg));if(r){r.ph.push(p.id);p.sitio=r.sitio;if(k==='reg')p.reg=r.id;r.u=Date.now()}}}catch(e){er.push(e.message)}}await flush();if(CAM)fechaCam();else k==='reg'&&U.reg?abreReg(U.reg):render();if(er.length)toast(er.join(' '),1);else toast(pl(n,'fotografia guardada','fotografias guardadas'))}
 $('#fCam').onchange=e=>recebe(e.target,1);$('#fGal').onchange=e=>recebe(e.target,0);
 $('#fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('A abrir…');try{const n=await importar(JSON.parse(await f.text()));U.rep='';vai('inicio');toast(n?pl(n,'elemento novo ou atualizado','elementos novos ou atualizados'):'Já estava tudo atualizado.')}catch(x){toast(x instanceof SyntaxError?'O ficheiro não está em condições de ser lido.':x.message,1)}};
 $('#fDoc').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>25e6)return toast('O documento passa os 25 MB.',1);const id=uid(),r=new FileReader();r.onload=async()=>{await kv('put','doc:'+id,r.result);S.docs.push({id,nome:f.name,tam:f.size,ts:agora(),u:Date.now()});flush();render()};r.readAsDataURL(f)};
+/* ---------- câmara ---------- */
+let CAM=null,CAM_T=0;
+async function abreCam(k){
+  paraK=k;U.camReg=k==='reg'?U.reg:'';if(dlg.open)dlg.close();await flush();
+  CAM={n:0,frente:CAM?.frente||false,st:null};const t=k==='reg'?S.regs.find(x=>x.id===U.camReg):(S.draft??=novoReg()),e=$('#cam');e.hidden=false;
+  e.innerHTML=`<div class="ct"><button class="tb" data-m="fim">Fechar</button><select id="camS" aria-label="Sítio"><option value="">Sítio por indicar</option>${[...new Set([...W().sitios,t.sitio].filter(Boolean))].map(x=>`<option ${t.sitio===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div><div class="cv"><video playsinline muted autoplay></video><span class="rel" id="camR"></span><i class="fl"></i><div class="cm" id="camM">A abrir a câmara…</div></div><div class="cb"><button class="ctn" data-m="fim" id="camT" aria-label="Ver fotografias tiradas"></button><button class="disp" data-m="tira" id="camD" aria-label="Tirar fotografia" disabled><i></i></button><button class="tb" data-m="vira" id="camV" hidden>Virar</button></div>`;
+  $('#camS').onchange=v=>{t.sitio=v.target.value;if(k==='draft')S.lastSit=t.sitio;t.ph.map(foto).forEach(p=>{if(p){p.sitio=t.sitio;p.u=Date.now()}});t.u=Date.now();save();rel()};
+  const rel=()=>{const x=$('#camR');if(!x)return clearInterval(CAM_T);x.textContent=mm(agora())+' '+agora().slice(11)+(t.sitio?' · '+t.sitio:'')};clearInterval(CAM_T);CAM_T=setInterval(rel,1000);rel();
+  ligaCam();
+}
+const paraCam=()=>{CAM?.st?.getTracks().forEach(t=>t.stop());if(CAM)CAM.st=null};
+async function ligaCam(){
+  const C=CAM,v=$('#cam video');paraCam();$('#camD').disabled=true;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(new Error(),{name:'SemSuporte'});
+    const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:C.frente?'user':'environment'},width:{ideal:2560},height:{ideal:1440}}});
+    if(CAM!==C){st.getTracks().forEach(t=>t.stop());return}
+    C.st=st;v.srcObject=st;v.style.transform=C.frente?'scaleX(-1)':'';await v.play();$('#camM').hidden=true;$('#camD').disabled=false;
+    const n=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput').length;if($('#camV'))$('#camV').hidden=n<2;
+  }catch(e){if(CAM!==C)return;const m=$('#camM');m.hidden=false;
+    m.innerHTML=`<b>${({NotAllowedError:'A câmara está bloqueada',NotFoundError:'Este aparelho não tem câmara',OverconstrainedError:'Este aparelho não tem câmara',NotReadableError:'A câmara está a ser usada por outra aplicação'})[e.name]||'Este browser não deixa abrir a câmara aqui'}</b><p>${e.name==='NotAllowedError'?'Carrega no símbolo à esquerda do endereço, permite a Câmara e tenta de novo.':e.name==='NotReadableError'?'Fecha a outra aplicação e tenta de novo.':'Podes escolher fotografias que já tenhas.'}</p><div class="row"><button class="btn p" data-m="de-novo">Tentar de novo</button><label class="btn" for="fCam">Câmara do telemóvel</label><label class="btn" for="fGal">Escolher fotografias</label></div>`}
+}
+async function tiraCam(){
+  const C=CAM,v=$('#cam video');if(!C?.st||C.oc||!v.videoWidth)return;C.oc=true;const f=$('#cam .fl');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  try{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const b=await new Promise(o=>c.toBlob(o,'image/jpeg',.92));if(!b)throw new Error('A câmara não devolveu imagem. Tenta de novo.');
+    const p=await novaFoto(new File([b],'captura.jpg',{type:'image/jpeg'}),1),r=paraK==='draft'?(S.draft??=novoReg()):S.regs.find(x=>x.id===U.camReg);r.ph.push(p.id);p.sitio=r.sitio;if(paraK==='reg')p.reg=r.id;r.u=Date.now();await flush();C.n++;const t=$('#camT');if(t)t.innerHTML=`<img src="${p.th}" alt=""><b>${C.n}</b>`;const f=$('#cam .ct .tb');if(f)f.textContent='Concluir'}
+  catch(e){toast(e.message,1)}finally{C.oc=false}}
+function fechaCam(){const n=CAM?.n;paraCam();CAM=null;const e=$('#cam');e.hidden=true;e.innerHTML='';const id=U.camReg;U.camReg='';render();if(id)abreReg(id);else if(n)$('.tray')?.scrollIntoView({block:'center'});if(n)toast(pl(n,'fotografia guardada','fotografias guardadas'))}
+$('#cam').addEventListener('click',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m==='fim')fechaCam();else if(m==='tira')tiraCam();else if(m==='vira'){CAM.frente=!CAM.frente;ligaCam()}else if(m==='de-novo')ligaCam()});
+document.addEventListener('visibilitychange',()=>{if(!CAM)return;if(document.hidden)paraCam();else if(!CAM.st&&$('#camM')?.hidden)ligaCam()});
+addEventListener('keydown',e=>{if(!CAM)return;if(e.key==='Escape')fechaCam();else if((e.key===' '||e.key==='Enter')&&!e.target.closest('button,select,label')){e.preventDefault();tiraCam()}});
 /* ---------- arranque ---------- */
 (async()=>{try{S={...VAZIO(),...(await kv('get','S')||{})}}catch(e){}
+  const poeObra=async o=>{const id=o.works[0].id;if(S.works.some(w=>w.id===id))return;S.works=S.works.filter(w=>w.nome||w.curto!=='Nova obra'||[...S.regs,...S.photos,...S.reps].some(x=>x.w===w.id));S.draft=null;await importar(o);S.cur=id;await flush()};
+  if($('#obra0')){try{await poeObra(JSON.parse($('#obra0').textContent))}catch(e){toast('Não consegui abrir os dados da obra que vêm neste ficheiro.',1)}}
+  /* link com chave: a obra vem cifrada em obra.dat e só abre com o que está depois de #obra= */
+  const ch=location.hash.match(/^#obra=([\w-]{43})$/);
+  if(ch&&!S.docsLink?.includes(ch[1].slice(0,8))){const v=$('#view');try{
+    v.innerHTML='<div class="panel g" style="max-width:520px;margin:12vh auto 0;width:100%"><h2>A preparar a obra</h2><progress id="pgo" max="100" value="0" style="width:100%;height:12px;accent-color:var(--accent)"></progress><p class="mut">Só acontece na primeira vez neste aparelho.</p></div>';
+    const r=await fetch('obra.dat');if(!r.ok)throw new Error('O ficheiro obra.dat não está no GitHub ('+r.status+').');
+    const L=+r.headers.get('content-length')||48e5,rd=r.body.getReader(),ps=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;ps.push(value);n+=value.length;$('#pgo').value=Math.min(99,n/L*100)}
+    const b=new Uint8Array(await new Blob(ps).arrayBuffer()),k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(ch[1].replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+    let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))}catch(e){throw new Error('O link está incompleto ou é antigo. Pede outra vez o link inteiro.')}
+    await poeObra(JSON.parse(new TextDecoder().decode(t)));S.docsLink=[...(S.docsLink||[]),ch[1].slice(0,8)];await flush()
+  }catch(e){toast(e.message==='Failed to fetch'||e.name==='TypeError'?'Sem ligação à internet. Abre de novo quando houver rede.':e.message,1)}}
   if(!S.works.length&&location.protocol.startsWith('http')){try{const r=await fetch('obra-inicial.json');if(r.ok)await importar(await r.json())}catch(e){}}
   if(!W()&&S.works[0])S.cur=S.works[0].id;const h=location.hash.slice(1);if(VISTA[h])U.v=h;render();navigator.storage?.persist?.().catch(()=>{})})();
 /* ---------- desenho do relatório: a mesma lista de páginas serve o ecrã (SVG) e o PDF ---------- */
@@ -923,11 +987,12 @@ const PASSO4=[['Fotografar','Data, hora e sítio ficam na imagem'],['Marcar','De
 const PERIGO='<path d="M0-34 38 32H-38z" fill="#ffc400" stroke="#121821" stroke-width="6" stroke-linejoin="round"/><path d="M-3.500-12h7l-1.500 24h-4z" fill="#121821"/><circle cy="20" r="4" fill="#121821"/>';
 VISTA.inicio=()=>{const w=W(),h=new Date().getHours(),n=(w?.base.ass.coord||'').split(' ')[0],ab=w?regW().filter(aberta):[],at=ab.filter(atrasado),d=w&&rascunho(),nr=w?(d?d.num:(ultimo()?.num||0)+1):0,u=w&&ultimo();
   const est={B:['Boas condições','BP'],S:['Satisfatório','OP'],M:['Más condições','AN'],'N/A':['Não aplicável','mut']};
-  return `<section class="ini"><div class="fx" aria-hidden="true"></div><div class="ini-t"><p class="ola">${h<6||h>=20?'Boa noite':h<13?'Bom dia':'Boa tarde'}${n?', '+esc(n):''}</p><h1>A obra em segurança, da fotografia à assinatura.</h1>
-  ${w?`<p class="lead">${esc(w.curto||w.nome)}. ${d?`O relatório n.º ${nr} está em preparação.`:`O próximo relatório é o n.º ${nr}.`}</p><div class="row"><button class="btn p big" data-a="vai" data-v="captura">${ic('captura')}Registar no local</button><button class="btn big" data-a="${d?'continuar':'gerar'}">${ic('relatorio')}${d?'Continuar relatório':'Gerar relatório'}</button></div>
+  return `<section class="ini ${w?'tem':''}"><div class="fx" aria-hidden="true"></div><div class="ini-t"><p class="ola">${h<6||h>=20?'Boa noite':h<13?'Bom dia':'Boa tarde'}${n?', '+esc(n):''}</p><h1>A obra em segurança, da fotografia à assinatura.</h1>
+  ${w?`<p class="lead">${esc(w.curto||w.nome)}. ${d?`O relatório n.º ${nr} está em preparação.`:`O próximo relatório é o n.º ${nr}.`}</p><div class="row"><button class="btn p big" data-a="local">${ic('captura')}Registar no local</button><button class="btn big" data-a="${d?'continuar':'gerar'}">${ic('relatorio')}${d?'Continuar relatório':'Gerar relatório'}</button></div>
   <button class="alerta ${at.length?'':'ok'}" data-a="verAtraso"><svg viewBox="-46 -42 92 84" aria-hidden="true">${at.length?PERIGO:'<circle r="38" fill="#1f9a45"/><path d="M-16 1-4 13 18-11" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'}</svg><span><b>${at.length?pl(at.length,'anomalia fora do prazo','anomalias fora do prazo'):'Nada fora do prazo'}</b>${pl(ab.length,'anomalia em aberto','anomalias em aberto')} nesta obra</span></button>`
   :`<p class="lead">Regista a segurança da obra durante a semana. O relatório de visita sai no modelo M.CR.035, com as fotografias no lugar.</p><div class="row"><button class="btn p big" data-a="importar">Abrir ficheiro da obra</button><button class="btn big" data-a="novaObra">Criar obra nova</button></div><p class="mut sm">O ficheiro da obra traz as empresas, os textos, a lista de verificação e as anomalias em aberto.</p>`}</div><div class="ini-c">${cena()}</div></section>
-  <section class="p4" aria-label="Como funciona">${PASSO4.map(([a,b],i)=>`<div class="p4-${i+1}"><i></i><b>${a}</b><span>${b}</span></div>`).join('')}</section>
+  ${at.length?`<section class="atr"><div class="sit"><h2>Fora do prazo</h2><button class="btn link s" data-a="verAtraso">Ver ${at.length>1?'as '+at.length:'a anomalia'}</button></div><div class="atg">${at.slice().sort((a,b)=>limite(a)<limite(b)?-1:1).slice(0,8).map(e=>{const p=foto(e.ph[0]),k=dias(limite(e),hoje());return `<button class="atc" data-a="reg" data-id="${e.id}"><span class="im">${p?`<img src="${p.th}" alt="">`:''}<em>${pl(k,'dia','dias')} de atraso</em>${e.ph.length>1?`<i>${e.ph.length} fotos</i>`:''}</span><b>${esc(e.risco||'Risco por indicar')}</b><span class="ds">${esc([e.ev,e.med].filter(Boolean).join(' '))}</span><span>${tags(e)}</span></button>`}).join('')}</div></section>`:''}
+  ${w?'':`<section class="p4" aria-label="Como funciona">${PASSO4.map(([a,b],i)=>`<div class="p4-${i+1}"><i></i><b>${a}</b><span>${b}</span></div>`).join('')}</section>`}
   ${u?`<section class="sinais"><div class="sit"><h2>Proteções individuais</h2><span class="mut">Estado no relatório n.º ${u.num}</span></div><div class="sn">${SINAIS.map(([t,g,k])=>{const v=(u.ck[k]||[]),e=est[v.includes('M')?'M':v[0]]||['Por verificar','mut'];return `<div><svg viewBox="-46 -46 92 92" aria-hidden="true">${g}</svg><span><b>${t}</b><em class="${e[1]}">${e[0]}</em></span></div>`}).join('')}</div></section>`:''}`};
 A.verAtraso=()=>{U.ss=S.regs.some(r=>r.w===S.cur&&atrasado(r))?'atraso':'semana';vai('semana')};
 </script>
