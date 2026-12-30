@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Segurança Ativa na Obra</title>
+<meta name="claude:search" content="Ferramenta de segurança do trabalho para obras. Fotografa, marca e descreve anomalias por sítio da obra, monta o relatório semanal de visita de segurança em PDF para conferir e assinar, e consulta a legislação portuguesa de segurança na construção. Interface clara, branca e azul, com um ecrã inicial animado de uma obra. Para telemóvel e computador.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f5f7fa;--panel:#fff;--ink:#121821;--muted:#586273;--line:#d9dee5;--line2:#c3ccd9;--field:#fff;--accent:#1d4ed8;--accenth:#1a43ba;--accentink:#fff;--soft:#eef3fd;--an:#c8102e;--op:#c2410c;--bp:#1b7a37;--r:#0a6fb0;--warnbg:#fff7e0;--warnink:#6b4700;--logoa:#6c7177;--aviso:#ffc400;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.1;letter-spacing:-.015em;font-weight:700;text-wrap:balance}
+h2{font-size:20px;line-height:1.25;font-weight:650}
+h3{font-size:16.5px;font-weight:650;line-height:1.3}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-columns:224px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr);height:100%}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top svg.logo{height:44px;flex:none}
+.marca{appearance:none;border:0;background:none;padding:0;cursor:pointer;display:block;border-radius:6px}.marca svg{display:block}
+.top .nome{font-weight:650;font-size:17px;line-height:1.15;padding-left:16px;border-left:1px solid var(--line2);white-space:nowrap}
+.top .sp{flex:1}
+.top label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.top select{max-width:300px}
+.rail{background:var(--panel);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.rail h6{margin:16px 0 6px;padding:0 10px;font:500 12px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.rail h6:first-child{margin-top:4px}
+.rail button{appearance:none;border:0;background:transparent;color:var(--ink);display:flex;align-items:center;gap:11px;padding:0 10px;min-height:40px;border-radius:8px;font-weight:450;font-size:15px;cursor:pointer;text-align:left}
+.rail button:hover{background:var(--bg)}
+.rail button[aria-current=page]{background:var(--soft);color:var(--accent);font-weight:600}
+.rail svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rail .gap{flex:1}
+.rail small{padding:8px 10px;font-size:13px;line-height:1.4;color:var(--muted)}
+main{overflow-y:auto;padding:26px clamp(16px,3vw,40px) 60px;scroll-padding-top:20px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:22px}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);margin-top:6px;max-width:68ch}
+.btn{appearance:none;border:1px solid var(--line2);background:var(--field);color:var(--ink);border-radius:8px;min-height:44px;padding:9px 16px;font-weight:600;font-size:15.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;line-height:1.2;text-decoration:none;text-align:center}
+.btn:hover{border-color:var(--ink)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--accentink)}
+.btn.p:hover{background:var(--accenth);border-color:var(--accenth)}
+.btn.big{min-height:58px;font-size:17.5px;padding:12px 24px}
+.btn.s{min-height:38px;padding:6px 12px;font-size:14.5px}
+.btn.d{color:var(--an)}
+.btn.arm{background:var(--an);border-color:var(--an);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn[aria-pressed=true]{background:var(--soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.btn.link:not(.d){color:var(--accent)}
+.btn.link{border-color:transparent;background:transparent;padding-inline:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.panel.g{display:grid;gap:16px}
+.mut{color:var(--muted)} .sm{font-size:14px}
+label.f{display:grid;gap:5px;align-content:start;font-size:14.5px;font-weight:600}
+label.f span{font-weight:400;color:var(--muted)}
+input[type=text],input[type=date],input[type=datetime-local],input[type=number],input[type=search],input[type=email],select,textarea{width:100%;background:var(--field);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;min-height:44px;font-size:16px;font-weight:400}
+textarea{resize:vertical;line-height:1.45}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:1px solid var(--line2);background:var(--field);border-radius:20px;min-height:40px;padding:6px 15px;font-size:15px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tag{display:inline-flex;align-items:center;font-size:13.5px;font-weight:650;border-radius:5px;padding:2px 8px;border:1.5px solid currentColor;line-height:1.35;white-space:nowrap}
+.AN{color:var(--an)}.OP{color:var(--op)}.BP{color:var(--bp)}.R{color:var(--r)}
+.tipos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tipos button{appearance:none;border:2px solid var(--line2);background:var(--field);border-radius:10px;padding:10px;min-height:66px;cursor:pointer;text-align:left;display:grid;gap:2px;align-content:center}
+.tipos b{font-size:16px;line-height:1.2}.tipos span{font-size:13px;color:var(--muted);line-height:1.25}
+.tipos button[aria-pressed=true]{border-color:currentColor;background:color-mix(in srgb,currentColor 9%,var(--field))}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.kpi div{padding:16px 20px;border-left:1px solid var(--line)}.kpi div:first-child{border-left:0}
+.kpi b{display:block;font-size:34px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14.5px;color:var(--muted);line-height:1.3;display:block;margin-top:4px}
+.kpi .bad b{color:var(--an)}
+.sit{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.sit h2{flex:1}
+.regs{display:grid;gap:0}
+.rg{appearance:none;border:0;border-bottom:1px solid var(--line);background:transparent;display:grid;grid-template-columns:108px minmax(0,1fr) auto;gap:16px;padding:12px 4px;text-align:left;cursor:pointer;align-items:center;width:100%}
+.rg:hover{background:var(--soft)}
+.rg .im{position:relative;width:108px;height:78px;border-radius:7px;overflow:hidden;background:var(--line);display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.rg .im img{width:100%;height:100%;object-fit:cover;display:block}
+.rg .im i{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.72);color:#fff;font-style:normal;font-size:13px;border-radius:4px;padding:0 6px}
+.rg b{font-weight:650;display:block;line-height:1.3}
+.rg p{color:var(--muted);font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rg .st{display:grid;gap:5px;justify-items:end;font-size:14px;text-align:right}
+.late{color:var(--an);font-weight:650}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pc{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);display:grid}
+.pc>button{appearance:none;border:0;background:var(--line);padding:0;cursor:pointer;aspect-ratio:4/3;overflow:hidden;display:block;position:relative}
+.pc img{width:100%;height:100%;object-fit:cover;display:block}
+.pc{align-content:start}.pc .cap{padding:8px 10px;font-size:13.5px;line-height:1.35;color:var(--muted)}
+.pc .cap b{color:var(--ink);font-weight:600;display:block}
+.pc.on{outline:3px solid var(--accent);outline-offset:-1px}
+.pc .ck{position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);border:2px solid #586273;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;line-height:1;pointer-events:none}
+.pc.on .ck{background:var(--accent);border-color:#fff}
+.pc .mk{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:4px;font-size:13px;padding:1px 7px;pointer-events:none}
+.tray{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.tray .pc{flex:0 0 204px}
+.tray .row{padding:8px;gap:6px}
+.steps{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line2);scrollbar-width:thin}
+.steps button{appearance:none;border:0;border-bottom:3px solid transparent;background:transparent;padding:10px 14px;min-height:48px;font-weight:600;font-size:15px;color:var(--muted);cursor:pointer;white-space:nowrap;flex:none;display:flex;gap:7px;align-items:center}
+.steps button[aria-current=step]{color:var(--ink);border-color:var(--accent)}
+.steps i{font-style:normal;color:var(--bp);font-weight:700}
+.warn{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:12px 16px;font-size:15px}
+.prop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prop:last-child{border-bottom:0}
+.prop p{font-size:15.5px}.prop.err p{color:var(--an);font-weight:600}
+.cl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 40px;align-items:start}
+.cl h3{padding:14px 0 6px;border-bottom:2px solid var(--ink)}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}
+.cr.sub{padding-left:22px;color:var(--muted)}
+.sg{display:flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden}
+.sg button{appearance:none;border:0;border-left:1px solid var(--line2);background:var(--field);min-width:42px;min-height:38px;font-size:14px;font-weight:600;cursor:pointer;padding:0 6px}
+.sg button:first-child{border-left:0}
+.sg button[aria-pressed=true]{background:#586273;color:#fff}
+.sg button.vM[aria-pressed=true],.sg button.vA[aria-pressed=true]{background:#c8102e}.sg button.vS[aria-pressed=true]{background:#c65200}.sg button.vB[aria-pressed=true]{background:#1f7a36}
+.emp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}
+.emp>div{display:grid;grid-template-columns:minmax(0,1fr) 96px 40px;gap:8px;align-items:center}
+.x{appearance:none;border:0;background:transparent;min-width:40px;min-height:40px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:20px;line-height:1}
+.x:hover{background:var(--soft);color:var(--an)}
+.it{display:grid;grid-template-columns:42px 100px minmax(0,1fr) auto;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.it .n{font-size:22px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.it img{width:100px;height:72px;object-fit:cover;border-radius:6px;display:block}
+.pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;background:var(--line);border-radius:12px;padding:18px}
+.pages svg{width:100%;height:auto;display:block;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.sigbox{border:1.5px dashed var(--line2);border-radius:10px;background:#fff;height:170px;touch-action:none;width:100%;display:block;cursor:crosshair}
+.kn{display:grid;gap:0}
+.kn article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.kn article p{color:var(--muted);font-size:15.5px;max-width:78ch}
+.kn .big{font-size:22px;font-weight:700;color:var(--accent);line-height:1.15;white-space:nowrap;text-align:right}
+.kn .art{font-size:14px;font-weight:600}
+.evo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.evo div{padding:20px;border-left:1px solid var(--line);display:grid;gap:8px;align-content:start}
+.evo div:first-child{border-left:0;background:var(--accent);color:var(--accentink)}
+.evo div:last-child{background:var(--soft)}
+.evo span{font-size:14px;font-weight:600;opacity:.85}
+.evo p{font-size:15px;line-height:1.45}
+dialog{border:0;padding:0;background:var(--panel);color:var(--ink);border-radius:14px;width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 18px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(18,24,33,.45)}
+dialog .dh{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);z-index:2}
+dialog .dh h2{flex:1}
+dialog .db{padding:20px;display:grid;gap:18px}
+dialog .df{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;z-index:2}
+#ed{position:fixed;inset:0;z-index:50;background:#e6eaf1;color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#ed .eb{display:flex;gap:8px;align-items:center;padding:9px 12px;background:#fff;border-block:1px solid var(--line);overflow-x:auto}
+#ed .eb .sp{flex:1}
+#ed .tb{appearance:none;border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:8px;min-height:46px;min-width:46px;padding:4px 11px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
+#ed .tb[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+#ed .eb .tb.ok{position:sticky;right:0}
+#ed .tb.ok{background:var(--accent);border-color:var(--accent);color:#fff}
+#ed .tb:disabled{opacity:.4}
+#ed .co{width:38px;height:38px;min-height:38px;border-radius:50%;border:3px solid #fff;outline:1px solid #9aa5b5;flex:none;padding:0;cursor:pointer}
+#ed .co[aria-pressed=true]{outline:3px solid var(--ink)}
+#ed .cv{display:grid;place-items:center;overflow:hidden;padding:8px;position:relative}
+#ed canvas{touch-action:none;display:block;cursor:crosshair}
+#ed .tx{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;width:min(560px,calc(100% - 24px));background:#fff;border:1px solid var(--line2);box-shadow:0 8px 28px rgba(18,24,33,.18);padding:10px;border-radius:10px}
+#ed .tx input{background:#fff;color:#111}
+#toast{position:fixed;right:24px;bottom:24px;width:max-content;background:#121821;color:#fff;border-radius:10px;padding:13px 20px;z-index:90;max-width:min(560px,calc(100vw - 28px));font-size:15.5px;box-shadow:0 6px 24px rgba(0,0,0,.35);border:1px solid #121821}
+#toast.err{background:#8f0d20}
+.empty{border:1.5px dashed var(--line2);border-radius:12px;padding:30px 20px;text-align:center;color:var(--muted);display:grid;gap:12px;justify-items:center}
+.empty b{color:var(--ink);font-size:18px}
+@media(max-width:1000px){.evo{grid-template-columns:repeat(2,minmax(0,1fr))}.evo div:nth-child(3){border-left:0}.evo div:nth-child(n+3){border-top:1px solid var(--line)}.cl{grid-template-columns:1fr}.emp{grid-template-columns:1fr}}
+@media(max-width:760px){
+ #toast{left:50%;right:auto;bottom:auto;top:62px;transform:translateX(-50%)}#ed .eb:first-child{gap:5px;padding:8px 6px}#ed .eb:first-child .tb{padding:4px 7px}
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ .top{padding:8px 14px;gap:10px;flex-wrap:wrap}.top svg.logo{height:36px}.marca{appearance:none;border:0;background:none;padding:0;cursor:pointer;display:block;border-radius:6px}.marca svg{display:block}
+.top .nome{font-size:15.5px;padding-left:10px;white-space:normal}.top label>span{display:none}.top label{flex:1 1 150px}.top select{max-width:none;padding:6px 8px;min-height:44px}.top .sp{display:none}
+ .rail{order:3;border-right:0;border-top:1px solid var(--line);flex-direction:row;padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));justify-content:space-between;gap:0;overflow:visible}
+ .rail button{flex:1;flex-direction:column;gap:2px;font-size:11.5px;padding:5px 1px;min-height:52px;justify-content:center;text-align:center}
+ .rail .gap,.rail small,.rail h6,.rail [data-v=inicio]{display:none}
+ main{padding:18px 16px 40px}
+ .g2,.g3{grid-template-columns:1fr}.tipos{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi div:nth-child(3){border-left:0}.kpi div:nth-child(n+3){border-top:1px solid var(--line)}
+ .rg{grid-template-columns:84px minmax(0,1fr);gap:12px}.rg .im{width:84px;height:66px}.rg .st{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;text-align:left;align-items:center}
+ .it{grid-template-columns:32px 74px minmax(0,1fr)}.it img{width:74px;height:58px}.it .row{grid-column:1/-1}
+ .panel{padding:16px}.ph{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kn article{grid-template-columns:1fr}.kn .big{text-align:left}
+ .evo{grid-template-columns:1fr}.evo div{border-left:0;border-top:1px solid var(--line)}
+ .cr{grid-template-columns:1fr}.cr.sub{padding-left:12px}.sg button{flex:1;min-height:42px}
+ .prop{grid-template-columns:1fr}.prop .btn{justify-self:start}.panel>.row>h2{flex:1 1 100%!important}
+ #ed .eb:last-child{flex-wrap:wrap;justify-content:center;gap:6px;padding:8px 6px}#ed .tb{padding:4px 9px;font-size:13.5px;min-height:44px}
+ dialog{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+}
+
+/* ecrã inicial */
+.ini{position:relative;display:grid;grid-template-columns:minmax(0,.74fr) minmax(0,1.26fr);background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:min(600px,calc(100vh - 230px))}
+.ini .fx{position:absolute;inset:0 0 auto;height:10px;z-index:2;background:repeating-linear-gradient(-45deg,#ffc400 0 16px,#121821 16px 32px);background-size:45.25px 100%;animation:fita 3s linear infinite}
+@keyframes fita{to{background-position:45.25px 0}}
+.ini-t{padding:clamp(34px,4vw,60px) clamp(20px,3.2vw,46px) clamp(26px,3vw,44px);display:grid;gap:18px;align-content:center;justify-items:start}
+.ini-t .ola{font-size:17px;font-weight:600;color:var(--accent)}
+.ini-t h1{font-size:clamp(32px,3.1vw,46px);line-height:1.05;letter-spacing:-.022em}
+.ini-t .lead{font-size:17.5px;color:var(--muted);max-width:44ch}
+.ini-c{position:relative;background:#cfe0fb;min-height:320px}
+.ini-c{overflow:hidden}
+.cena{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;font-family:"IBM Plex Sans",Arial,sans-serif}
+.alerta{appearance:none;cursor:pointer;display:flex;gap:14px;align-items:center;text-align:left;border:1px solid #ecd58a;background:var(--warnbg);border-radius:10px;padding:11px 16px 11px 12px;width:100%;max-width:420px;color:var(--ink);font-size:15px}
+.alerta:hover{border-color:var(--ink)}.alerta.ok{background:#eef8f0;border-color:#b9dfc3}
+.alerta svg{width:44px;height:40px;flex:none}.alerta b{display:block;font-size:16.5px;line-height:1.25}
+.p4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.p4 div{display:grid;gap:3px;padding-top:12px;position:relative;border-top:4px solid var(--line)}
+.p4 i{position:absolute;left:0;top:-4px;height:4px;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.p4 b{font-size:17px}.p4 span{font-size:15px;color:var(--muted);line-height:1.4}
+.sinais{display:grid;gap:16px}.sn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.sn>div{display:flex;align-items:center;gap:14px}.sn svg{width:62px;height:62px;flex:none}.sn b{display:block;line-height:1.25}.sn em{font-style:normal;font-size:14.5px;font-weight:600}
+.ent>*{animation:ent .42s cubic-bezier(.2,.7,.2,1) backwards}.ent>:nth-child(2){animation-delay:.05s}.ent>:nth-child(3){animation-delay:.1s}.ent>:nth-child(n+4){animation-delay:.15s}
+@keyframes ent{from{opacity:0;transform:translateY(12px)}}
+/* ciclo da cena: 15 s */
+.c-visor,.c-guarda path,.c-ok{transform-box:fill-box}
+.c-nuv{animation:nuv 60s linear infinite alternate}@keyframes nuv{to{transform:translateX(120px)}}
+.c-car{transform:translate(560px,0);animation:car 15s ease-in-out infinite}@keyframes car{0%,100%{transform:translate(560px,0)}45%,55%{transform:translate(330px,0)}}
+.c-pen{transform-origin:0 98px;animation:pen 3.75s ease-in-out infinite alternate}@keyframes pen{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}
+.c-visor{transform-origin:50% 50%;animation:visor 15s infinite}@keyframes visor{0%,5%{opacity:0;transform:scale(1.5)}11%,34%{opacity:1;transform:none}38%,100%{opacity:0;transform:none}}
+.c-flash{animation:flash 15s infinite}@keyframes flash{0%,13%{opacity:0}14%{opacity:.95}18%,100%{opacity:0}}
+.c-carimbo{animation:car2 15s infinite}@keyframes car2{0%,15%{opacity:0;transform:translateY(-8px)}18%,56%{opacity:1;transform:none}60%,100%{opacity:0}}
+.c-marca{stroke-dasharray:1 1.2;animation:marca 15s infinite}@keyframes marca{0%,20%{stroke-dashoffset:1.1;opacity:1}30%,38%{stroke-dashoffset:0;opacity:1}42%,100%{stroke-dashoffset:0;opacity:0}}
+.c-buraco{animation:buraco 15s infinite}@keyframes buraco{0%,42%{opacity:1}46%,97%{opacity:0}100%{opacity:1}}
+.c-guarda path{transform-origin:50% 100%;animation:poste 15s infinite}.c-guarda .p2{animation-name:poste2}.c-guarda .p3{animation-name:poste3}.c-guarda .l1,.c-guarda .l2,.c-guarda .l3{transform-origin:0 50%;animation-name:regua}.c-guarda .l2{animation-name:regua2}.c-guarda .l3{animation-name:regua3}
+@keyframes poste{0%,40%{transform:scaleY(0);opacity:0}40.1%{opacity:1}43%,97%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes poste2{0%,41.500%{transform:scaleY(0);opacity:0}41.600%{opacity:1}44.500%,97%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes poste3{0%,43%{transform:scaleY(0);opacity:0}43.1%{opacity:1}46%,97%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes regua{0%,46%{transform:scaleX(0);opacity:0}46.1%{opacity:1}49%,97%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes regua2{0%,48%{transform:scaleX(0);opacity:0}48.1%{opacity:1}51%,97%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes regua3{0%,50%{transform:scaleX(0);opacity:0}50.1%{opacity:1}53%,97%{transform:none;opacity:1}100%{opacity:0}}
+.c-ok{transform-origin:50% 50%;animation:ok 15s infinite}@keyframes ok{0%,54%{transform:scale(0)}57%{transform:scale(1.18)}59%,96%{transform:none;opacity:1}99%,100%{transform:none;opacity:0}}
+.c-folha{animation:folha 15s cubic-bezier(.2,.8,.2,1) infinite}@keyframes folha{0%,60%{transform:translateY(270px)}66%,96%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+.c-lin path{stroke-dasharray:1 1.1;animation:lin 15s infinite}@keyframes lin{0%,66%{stroke-dashoffset:1.05}72%,100%{stroke-dashoffset:0}}
+.c-foto{animation:foto 15s infinite}@keyframes foto{0%,71%{opacity:0}74%,100%{opacity:1}}
+.c-ass{stroke-dasharray:1 1.1;animation:ass 15s infinite}@keyframes ass{0%,77%{stroke-dashoffset:1.05}88%,100%{stroke-dashoffset:0}}
+.p4-1 i{animation:b1 15s linear infinite}@keyframes b1{0%,5%{transform:scaleX(0)}19%,97%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+.p4-2 i{animation:b2 15s linear infinite}@keyframes b2{0%,19%{transform:scaleX(0)}38%,97%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+.p4-3 i{animation:b3 15s linear infinite}@keyframes b3{0%,38%{transform:scaleX(0)}60%,97%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+.p4-4 i{animation:b4 15s linear infinite}@keyframes b4{0%,60%{transform:scaleX(0)}89%,97%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){.c-visor,.c-flash,.c-marca,.c-buraco{opacity:0}.p4 i{transform:none}}
+@media(max-width:1080px){.ini{grid-template-columns:1fr}.ini-c{order:-1;min-height:0;aspect-ratio:790/600}.sn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.ini-t{padding:24px 18px 22px;gap:14px}.ini-t .btn{width:100%}.p4{grid-template-columns:repeat(2,minmax(0,1fr))}.sn>div{gap:10px}.sn svg{width:48px;height:48px}.sn b{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+<button class="marca" data-a="vai" data-v="inicio" aria-label="Ir para o início"><svg class="logo" viewBox="0 0 52 46" aria-hidden="true"><defs><radialGradient id="lg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#c9f5a8"/><stop offset=".35" stop-color="#6fd34f"/><stop offset=".75" stop-color="#2f9e2c"/><stop offset="1" stop-color="#1c6e1d"/></radialGradient></defs><circle cx="25" cy="12" r="10.5" fill="url(#lg)"/><ellipse cx="22" cy="7.6" rx="4.6" ry="2.6" fill="#fff" opacity=".55"/><text x="25.5" y="43" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="22" letter-spacing="-.6" fill="var(--logoa)">DDN</text></svg></button>
+<div class="nome">Segurança Ativa na Obra</div>
+<span class="sp"></span>
+<label id="obraSel" hidden><span>Obra</span><select id="selObra" aria-label="Obra"></select></label>
+</header>
+<nav class="rail" id="rail" aria-label="Secções"></nav>
+<main id="main" tabindex="-1"><div class="wrap" id="view"><p class="mut">A abrir…</p></div></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="ed" hidden></div>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fGal" accept="image/*" multiple hidden>
+<input type="file" id="fImp" accept=".json,application/json" hidden>
+<input type="file" id="fDoc" accept=".pdf,.doc,.docx,image/*" hidden>
+<script>
+"use strict";
+const L30="data:image/png;base64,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",LDDN="data:image/png;base64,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p2na7/e1YpXp67vm5wqV5f3yl79cXFycTqfGmK+++upvf/ub0vTZuUqiHxqxOTNWO+YAoG3EGKNm6WOLi4uHRP6Jb1C7nXO3bt3a3d1VdnLs2DHlsk+AjVLbJEleeumlt956q9vthhA2Nzc/+OCDu3fv6tKrDfMPfo8SPKdeT7xJu0qj0djc3JxMJgobR48e/d7KnBuhjnnvv/3228lkokPa0aNHDx49mL90TnYnk8mvf/3r8Xj817/+1Rizs7Nz5coVhRD1X795bvOhR472WeLBeUHb4qeffnrr1q3JZFLX9cWLFxW1DkFRdcYYoxqE9/7LL7/c2NjQQevChQudTkfDqL3u4JrqfVmWS0tLr7/++ubm5p07dyaTySeffKJzo04GTyDk94CHihZqkP7Gez+dTv/yl79sbGxoHH71q18tLy8fntJmXwBWE3d2dj788MMHDx4g4uLi4osvvpimaV3X81LBmU4HcwDr9XqTyeTo0aO/+c1vjh8/zszD4fDzzz9XwePg8zN2/0P2nfXbi6JQWWJjY+P27dt1Xa+srKytrZ05c+bwhq4LpCPJYDD4+uuvb968+c0333jvu93uL37xiyNHjlhrde3nYsTBfwulC60JfP78+cFgoLNFv9/XbDwo9cykp8P+qViM84QsimJvb280Gn388cdXr15dWFgIIayurv7mN78REZ0vD6EddV3rzH/79u0rV6588skn7XY7y7KlpaVLly41Gg0t6bl89MToJSKKnA8fPlxdXb106dL169djjOPxWNFbHTuYjVZrejqdVlWlebK4uPj73//+9OnTioraSQeDwc7OznA4VIyaTCZnz5598803z549qz+q2KDr3e/3f/e7362trVVVpWJWjFEFhfF4XFWVMt1XX3318uXLS0tLIqL8aK5qqXykE71atbCwEGPsdDpVVTWbzd/+9rd//vOf//jHP3a7XTWp3+8PBgOFTUScTdDW2larpQSnKApEfP/992fHh/QQk0gIIcY4HA5PnDjxs5/97OLFi2fOnFEGYK1V5q7rPZlMvvjiixs3bmiXU0io61ongzzPFxYWXn/99cuXL585cybPc22vmvAqeMx1CiXZeZ5rtc/OZwE0m82TJ09evnxZU7rRaHQ6nUajoWnsnLOqk6ndmjOj0QgRsyxjZh3XdVBvt9tJkpw4ceLChQuXL18+duwYESnoKRmdqaWkJ+GYiPQj3vuyLHVd8jw/evTo+vr6O++8s7KyoumnYDsej0ejUVnONFNd7hBCVVU6p2ml6fNZlp07dy5JkrqutW2IiK6yNoAZ65tMJsrNVBGYN0dVZJMk0fmi1Wq99dZbvV6v2+3OZTbl+/1+X58sikKbuOa9Vmmn01leXla19IUXXjh9+rSmnBo0G+aJlpeXq6rSCO/u7vZ6PdUkVTVQ3+Y61OLionPuH//4h8azruvxeJznuaqdWFWFJtt4PB4MBsaYRqNBRMPhcC5BqyqW57m+QJvGvHtoYJMk2d7eVqquC6Tpp2mWpmm321XoExFNhzkv0fImokePHjWbTT3gryKX6iXztnFwXFCQtNYOBgPNwKWlJa32NE0xRj/PXQUWTb85yilSqeSvNmlPO3huUBFIV3Q+TZRlOZlMlpeXNYA6IGp3BoA8z4uiUC1E9bmDmTKdTrVuW63W0/iD5rZ+Ksuy6XSqbFMDiNPpWL9CC0lb8EGq9gTZ09xTZ3SM1R+n06nWqtbuQeSNMSoeHGzT8zxUMAQAfUYp78GRQpVDldznzGE+Ac3l9KqqNBGIaDAYIHPQCta4K9Sq8DL/8BwY9Zea97OzwvsERR9Q9qApF0JoNBrz7qkBnwvD6p6+SNNbKZU2DEUITY2yLBUIZjtVxujD+nHV1VutlvdeH242mzHG/wOqvEMG5Qc9QAAAAABJRU5ErkJggg==";
+/* ---------- estrutura do modelo M.CR.035 (numeração tal como no original) ---------- */
+const CK=[
+ [['1','Envolvente'],['1.1','Serviços afectados'],['1.2','Trânsito rodoviário'],['1.3','Circuitos pedonais'],['1.4','Construções'],
+  ['2','Organização do Estaleiro'],['2.1','Vedação'],['2.2','Acessos',0],['2.2a','Pedonal',1],['2.2b','Viaturas',1],['2.2c','Controlo de Acessos',1],['2.3','Trabalhadores estão lista controlo acessos'],['2.4','Circulação e Sinalização de Segurança'],['2.5','Instalações Sanitárias',0],['2.5a','Quantidade',1],['2.5b','Higiene e manutenção',1],['','Instalações Sociais',0],['2.6a','Dormitórios',1],['2.6b','Balneários',1],['2.6c','Instalações sanitárias',1],['2.6d','Refeitório e cozinha',1],['2.6e','Instalação de gás',1],['2.6f','Higiene e manutenção',1],['2.7','Instalações Industriais',0],['2.7a','Escritórios',1],['2.7b','Armazém',1],['2.7c','Ferramentaria',1],['2.7d','Telheiro do Ferro',1],['2.7e','Carpintaria',1],['2.7f','Oficinas',1],['2.7g','Arrumação de Materiais',1],['2.8','Cargas e Descargas'],['2.9','Rede de Águas'],['2.10','Rede de Esgotos'],['2.11','Rede de Energia Eléctrica',0],['2.11a','Pública',1],['2.11b','Gerador',1],['2.12','Combate a Incêndios'],['2.13','Drenagem do Estaleiro'],['2.14','Depósito de Combustível'],['2.15','Limpeza Geral']],
+ [['3','Documentação'],['3.1','Plano de Segurança e Saúde (PSS)'],['3.2','Lista de Telefones de Emergência'],['3.3','Folhas da Segurança Social'],['3.4','Seguros'],['3.5','Horários de trabalho'],['3.6','Registo diário de trabalhadores'],['3.7','Identificação do pessoal'],['3.8',"Plano distribuição EPI's"],
+  ['4','Subempreiteiros'],['4.1','Contratos'],['4.2','Registo IMPIC (Alvará)'],['4.3','Seguro Acidentes Trabalho'],['4.4','N.º Seg. Social pessoal'],['4.5','Conhecimento do PSS'],
+  ['5','Formação e Informação'],['5.1','Divulgação de Regras de Segurança'],['5.2','Acções de formação'],['5.3','Plano de emergência'],
+  ['6','Plano de Saúde'],['6.1','Inspecções médicas e fichas'],['6.2','Primeiros socorros'],['6.3','Alcoolémia'],
+  ['7','Protecções Colectivas'],['7.1','Circulações'],['7.2','Escadas e passadiços'],['7.3','Escavações'],['7.4','Taludes'],['7.5','Trabalhos em altura'],['7.6','Aberturas em pavimentos'],['7.7','Andaimes/escoramentos'],
+  ['8','Protecções Individuais'],['8.1','Capacete'],['8.2','Colete refletor / vestuário de trabalho'],['8.3','Sapatos de segurança'],['8.3b','Luvas de trabalho'],['8.4','Outros'],
+  ['9','Ambiente'],['9.1','Óleos usados'],['9.2','Decantação central betão'],['9.3','Resíduos domésticos'],['9.4','Lixos e excedentes'],['9.5','Controlo de ruído']]];
+const CK3=[[['10','Equipamentos'],['10.1','Manuais operação/manutenção'],['10.2','Registos de manut. e verif. periódica'],['10.3','Contrato equip. alugado']],[['11','Sinistralidade'],['11.1','Acidentes recentes'],['11.2','Participação Acidente'],['11.3','Análise estatística']]];
+const CKN={}; for(const l of [...CK,...CK3]) for(const r of l) CKN[r[0]]=r[1];
+const isHead=r=>/^\d+$/.test(r[0]);
+const RK=['Soterramento','Afundamento','Quedas em altura','Substâncias químicas','Substâncias biológicas','Radiações ionizantes','Linhas eléctricas de AT','Riscos de afogamento','Trabalhos em poços','Trabalhos em túneis','Trabalhos de mergulho','Câmara de ar comprimido','Desmonte a fogo','Demolição c/ explosivos','Montagem pré-fabricados','Espaços confinados'];
+const TIPO={AN:['Anomalia','Perigosa. Correção imediata','#d0021b'],OP:['Oportunidade de melhoria','Crítica. Até 3 dias','#ff6600'],BP:['Boa prática','Fica registada','#1f9a45'],R:['Resolvido','Já corrigido','#1fa3dc']};
+const PRAZOS=[['imediato',0],['1 dia',1],['3 dias',3],['1 semana',7],['a longo prazo',null]];
+const D41='Decreto 41821/58',P101='Portaria 101/96',D50='DL 50/2005',D273='DL 273/2003';
+/* riscos: [id, nome, palavras, pontos da lista, risco especial, frases [evidência, medida, base]] */
+const RISCOS=[
+ ['altura','Queda em altura',/queda.*(altura|n[ií]vel diferente|diferente n)|altura|andaime|guarda/i,['7.5'],3,[
+  ['Falta de guarda-corpos em zona com risco de queda em altura.','Colocar guarda-corpos a pelo menos 1 m do pavimento e guarda-cabeças com altura mínima de 0,14 m.',D41+', art. 40.º; '+P101+', art. 11.º'],
+  ['Abertura no pavimento sem proteção.','Proteger a abertura com guarda-corpos e guarda-cabeças. Só retirar pelo tempo estritamente necessário e repor de imediato.',D41+', arts. 40.º e 43.º'],
+  ['Andaime sem guarda-costas ou guarda-cabeças.','Completar as proteções em todas as plataformas antes de voltar a usar o andaime.',D41+', arts. 23.º e 24.º; '+D50+', art. 42.º'],
+  ['Espaço desprotegido entre a plataforma do andaime e a estrutura.','Aproximar o andaime ou colocar guarda-corpos interior.',D41+', art. 10.º, §2.º; '+D50+', art. 42.º'],
+  ['Andaime em montagem ou incompleto, sem sinalização nem delimitação.','Sinalizar e impedir o acesso às partes que não estão prontas a usar.',D50+', art. 42.º'],
+  ['Escada de mão sem fixação ou que não ultrapassa o nível de acesso.','Fixar a escada e garantir pelo menos 0,90 m acima do nível de acesso.',D50+', art. 38.º'],
+  ['Trabalhador empoleirado na cofragem, sem plataforma de trabalho.','Suspender a tarefa até existir plataforma de trabalho com guarda-corpos.',D50+', arts. 36.º e 37.º; '+P101+', art. 11.º']]],
+ ['nivel','Queda ao mesmo nível',/mesmo n[ií]vel|escorreg|trope/i,['7.1','2.15'],0,[
+  ['Zona de circulação obstruída por materiais.','Desimpedir e manter as vias de circulação limpas e arrumadas.',D273+', art. 22.º; '+P101+', art. 19.º'],
+  ['Pavimento escorregadio ou irregular na zona de passagem.','Regularizar o piso e criar um percurso seguro.',P101+', art. 19.º'],
+  ['Passagem sobre armaduras sem superfície de circulação.','Colocar passadiço ou painel que permita circular sem pisar o ferro.',D273+', art. 22.º']]],
+ ['terras','Soterramento / desmoronamento',/soterr|sotor|desmoron|derroc|alu[ií]|talude|escava/i,['7.3','7.4'],1,[
+  ['Frente de escavação sem entivação.','Entivar de acordo com o solo e a profundidade antes de retomar os trabalhos.',D41+', art. 67.º'],
+  ['Produtos de escavação ou materiais junto ao bordo do talude.','Afastar pelo menos 0,60 m do bordo superior e colocar prancha de resguardo.',D41+', art. 79.º'],
+  ['Trincheira sem escada de acesso.','Colocar uma escada por cada troço de 15 m, a sair 0,90 m acima do bordo.',D41+', art. 75.º'],
+  ['Escavação retomada após temporal sem inspeção.','Fazer inspeção geral da escavação antes de retomar.',D41+', art. 82.º'],
+  ['Talude com sinais de instabilidade.','Monitorizar o talude, delimitar a zona e proibir a permanência na base.',D41+', arts. 66.º e 81.º']]],
+ ['objetos','Queda de objetos',/queda de (objet|material)|objeto|projet.*cabe/i,['7.7'],0,[
+  ['Trabalhos em níveis sobrepostos sem proteção contra queda de objetos.','Instalar proteção coletiva ou interditar a zona inferior.',P101+', art. 10.º'],
+  ['Materiais empilhados de forma instável.','Reempilhar de forma a evitar a queda.',P101+', art. 10.º']]],
+ ['maquinas','Atropelamento / máquinas em movimento',/atropel|m[aá]quina|viatura|cami|esmag/i,['2.4','2.2b'],0,[
+  ['Peões e máquinas a circular na mesma zona, sem separação.','Separar os percursos, sinalizar e controlar o acesso à zona de manobra.',P101+', art. 19.º; '+D50+', art. 32.º'],
+  ['Entrada e saída de camiões sem sinalização nem sinaleiro.','Colocar sinalização e sinaleiro.',D41+', art. 83.º'],
+  ['Equipamento sem verificação válida.','Retirar de serviço até existir relatório de verificação por pessoa competente.',D50+', arts. 6.º e 7.º']]],
+ ['cargas','Elevação de cargas',/eleva|grua|carga suspens|i[cç]ar/i,['2.8'],0,[
+  ['Trabalhadores sob carga suspensa.','Interditar a zona e planear a manobra. Ninguém permanece sob a carga.',D50+', art. 33.º'],
+  ['Operador sem visibilidade de todo o percurso da carga.','Designar sinaleiro e garantir comunicação durante toda a manobra.',D50+', art. 35.º']]],
+ ['eletrico','Contacto elétrico',/el[eé]tric|eletrocu|electr/i,['2.11b'],0,[
+  ['Quadro ou cabo elétrico em mau estado ou acessível.','Isolar de imediato e reparar por pessoa habilitada.',P101+', art. 4.º'],
+  ['Trabalhos próximos de linhas elétricas de média ou alta tensão.','Definir medidas específicas no PSS antes de iniciar.',D273+', art. 7.º']]],
+ ['acesso','Acesso de pessoas não autorizadas',/acesso|n[aã]o autoriz|estranh/i,['2.2c'],0,[
+  ['Portão aberto e sem controlo de entradas.','Fechar o portão e nomear um responsável pelo controlo de acessos durante todo o horário da obra.',D273+', art. 20.º'],
+  ['Vedação do estaleiro interrompida.','Repor a vedação e a sinalização de entrada proibida.',P101+', art. 28.º']]],
+ ['epi','Falta de EPI',/epi|capacete|colete|luva|[oó]culo|crania|bota/i,['8.1','8.2'],0,[
+  ['Trabalhador sem capacete de proteção.','Interromper a tarefa até o EPI estar colocado. Reforçar a formação.','DL 348/93; Portaria 988/93'],
+  ['Trabalhador sem colete refletor ou identificação da empresa.','Fornecer e exigir o uso do colete identificado.','DL 348/93; Portaria 988/93'],
+  ['Trabalhador em altura sem arnês ligado a ponto resistente, onde não há proteção coletiva.','Suspender o trabalho até haver proteção coletiva ou, se não for possível, arnês ligado a ponto resistente.',P101+', art. 11.º']]],
+ ['corte','Projeção de partículas / corte',/proje|fa[ií]sc|corte|part[ií]cul|perfura/i,['8.4'],0,[
+  ['Trabalhador a cortar sem proteção ocular.','Interromper até usar óculos ou viseira. Verificar a proteção do disco.','DL 348/93; Portaria 988/93'],
+  ['Varões na vertical sem proteção nas pontas.','Colocar tampões ou proteção contínua.',D273+', art. 22.º']]],
+ ['fogo','Incêndio / explosão',/inc[eê]nd|explos|fogo|combust/i,['2.12'],0,[
+  ['Extintor em falta, inacessível ou fora de validade.','Repor o meio de combate e manter o acesso livre.',P101+', art. 6.º'],
+  ['Trabalho a quente junto a materiais combustíveis.','Afastar os materiais, ter extintor no local e vigiar após o trabalho.',P101+', art. 6.º']]],
+ ['quimico','Substâncias químicas / derrames',/qu[ií]mic|derram|[oó]leo|gas[oó]leo|contamin/i,['9.1'],4,[
+  ['Combustível ou óleo sem bacia de retenção.','Colocar bacia de retenção e recolher o derrame como resíduo perigoso.',D273+', art. 22.º; DL 102-D/2020'],
+  ['Produto químico sem rótulo ou ficha de dados de segurança.','Identificar o produto e disponibilizar a ficha no local.','DL 24/2012']]],
+ ['ruido','Ruído, poeiras e vibrações',/ru[ií]do|poeira|vibra|amianto/i,['9.5'],0,[
+  ['Exposição a ruído sem proteção auditiva.','Reduzir na origem, limitar o tempo e fornecer proteção auditiva.','DL 182/2006'],
+  ['Poeiras sem controlo na origem.','Humedecer ou aspirar na origem e fornecer proteção respiratória.',P101+', art. 8.º'],
+  ['Material que pode conter amianto.','Parar os trabalhos. Identificar o material antes de continuar.','DL 266/2007, alterado pelo DL 109/2026']]],
+ ['limpeza','Falta de arrumação e limpeza',/limp|arruma|entulh|res[ií]duo/i,['2.15','9.4'],0,[
+  ['Frente de obra desarrumada, com madeiras e ferro soltos.','Limpar e arrumar. Definir zona de armazenamento e recolha diária.',D273+', art. 22.º'],
+  ['Madeiras com pregos salientes no chão.','Retirar os pregos e recolher a madeira para a zona própria.',D273+', art. 22.º']]]
+];
+const riscoDe=t=>RISCOS.find(r=>r[1]===t)||RISCOS.find(r=>r[2].test(t||''));
+/* ---------- conhecimento ---------- */
+const DR='https://diariodarepublica.pt/dr/detalhe/';
+const TEMAS=['Estaleiro e coordenação','Altura e andaimes','Escavações','Máquinas e elevação','EPI e sinalização','Saúde e ambiente','Acidentes','Incêndio e elétrico'];
+/* regras: [tema, título, valor, explicação, artigo] */
+const REGRAS=[
+ [1,'Guarda-corpos em aberturas de pavimento','≥ 1 m','Altura acima do pavimento. O vão por baixo não pode passar 0,85 m.',D41+', art. 40.º'],
+ [1,'Guarda-cabeças (rodapé)','≥ 0,14 m','Junto ao piso, para impedir a queda de materiais e ferramentas.',D41+', art. 40.º'],
+ [1,'Guarda-costas em andaimes','0,90 m','Em cada plataforma do andaime, pela face interior dos prumos. É o mínimo legal de 1958; normas europeias mais recentes pedem 1 m.',D41+', art. 23.º'],
+ [1,'Andaime obrigatório','> 4 m','Em trabalhos a mais de 4 m do solo ou de superfície contínua que dê segurança.',D41+', art. 1.º'],
+ [1,'Espaço entre a parede e a tábua de pé','≤ 0,45 m','Limite do regulamento de 1958. O DL 50/2005 exige que não fique nenhum vazio desprotegido entre a plataforma e a proteção coletiva.',D41+', art. 10.º, §2.º; '+D50+', art. 42.º'],
+ [1,'Montagem de andaimes','Pessoa competente','Montar, desmontar e alterar só com supervisão de pessoa competente e trabalhadores com formação específica. Andaimes complexos precisam de plano e, sem nota de cálculo do fabricante, de cálculo de estabilidade.',D50+', art. 40.º'],
+ [1,'Carga que o andaime tem de aguentar','3 ×','O triplo do peso dos trabalhadores e materiais que vai suportar.',D41+', art. 7.º'],
+ [1,'Escada de mão acima do nível de acesso','≥ 0,90 m','Salvo se existir outro apoio seguro. Fixa ou com base antiderrapante.',D50+', art. 38.º'],
+ [1,'Quando se pode usar escada','Risco baixo','Só em trabalhos de pouca duração e baixo risco, quando não se justifica equipamento mais seguro.',D50+', art. 36.º'],
+ [1,'Pranchadas','≥ 0,60 m','Largura mínima. Inclinação até 0,30 m por metro e altura até 9 m.',D41+', art. 38.º'],
+ [1,'Passadiços e escadas de obra','A partir de 2 m','Acima desta altura precisam de guarda-cabeças e corrimão.',D41+', art. 36.º'],
+ [1,'Proteção coletiva primeiro','Regra geral','A proteção individual (arnês) só quando a coletiva não é tecnicamente possível.',P101+', art. 11.º; '+D50+', art. 36.º'],
+ [1,'Mau tempo','Suspender','O trabalho em altura para quando o tempo compromete a segurança.',D50+', art. 36.º'],
+ [1,'Telhados e coberturas','≥ 0,40 m','Largura mínima das plataformas de trabalho. Em coberturas frágeis, impedir que se pise nos pontos fracos.',D41+', arts. 44.º e 45.º'],
+ [2,'Entivação','Obrigatória','Em todas as frentes de escavação, conforme o solo e a profundidade. Exceção: rocha e argila dura.',D41+', art. 67.º'],
+ [2,'Terras afastadas do bordo','≥ 0,60 m','Distância dos produtos de escavação ao bordo superior do talude, com prancha de resguardo.',D41+', art. 79.º'],
+ [2,'Escadas em trincheiras','1 por 15 m','A sair 0,90 m acima do bordo superior.',D41+', art. 75.º'],
+ [2,'Distância entre trabalhadores','≥ 3,60 m','Entre quem usa pás, picaretas e ferramentas semelhantes.',D41+', art. 78.º'],
+ [2,'Depois de um temporal','Inspeção geral','A escavação só recomeça depois de inspecionada.',D41+', art. 82.º'],
+ [2,'Escavar junto a muros ou edifícios','Verificar antes','Se a estabilidade ficar em risco, escorar ou recalçar com orientação de pessoa competente.',D41+', art. 81.º'],
+ [2,'Lanço de escada auxiliar','≤ 6 m','Desnível máximo de um lanço único, com patamar, corrimão e guarda-cabeças no topo.',D41+', art. 74.º'],
+ [0,'Comunicação prévia à ACT','30 dias / 20 trab.','Obrigatória se a obra durar mais de 30 dias com mais de 20 trabalhadores em simultâneo, ou passar 500 dias de trabalho no total.',D273+', art. 15.º'],
+ [0,'Atualizar a comunicação prévia','48 horas','Prazo para comunicar alterações. A lista de subempreiteiros atualiza-se todos os meses.',D273+', art. 15.º'],
+ [0,'PSS aprovado','Antes de começar','O estaleiro só pode ser montado depois de o plano ser validado pela coordenação e aprovado pelo dono da obra. Tem de estar acessível no estaleiro.',D273+', arts. 12.º e 13.º'],
+ [0,'Registo de subempreiteiros','> 24 horas','A entidade executante regista cada empresa ou independente que esteja mais de 24 horas no estaleiro. Guarda-se até um ano depois.',D273+', art. 21.º'],
+ [0,'Riscos especiais','Medidas próprias','Soterramento, afundamento, queda em altura, químicos, linhas elétricas, explosivos, elementos pesados e outros exigem medidas específicas no plano.',D273+', art. 7.º'],
+ [0,'Coordenação em obra','Deveres','Verificar a aplicação do plano, coordenar as empresas, registar no livro de obra, controlar acessos e analisar acidentes graves.',D273+', art. 19.º'],
+ [0,'Retretes','1 por 25','Mínimo de uma por cada 25 trabalhadores, separadas por sexos.',P101+', art. 24.º'],
+ [0,'Água, refeições e vedação','Obrigatório','Estaleiro delimitado, água potável suficiente e local próprio para comer.',P101+', art. 28.º'],
+ [0,'Primeiros socorros','Sempre operacional','Número de instalações conforme trabalhadores, atividade e acidentes. Número de urgência afixado.',P101+', art. 22.º'],
+ [3,'Verificação de equipamentos','Pessoa competente','Depois da instalação, periodicamente e após alterações, acidentes ou paragens longas.',D50+', art. 6.º'],
+ [3,'Guardar os relatórios de verificação','2 anos','O último relatório e os dos dois anos anteriores. Uma cópia acompanha o equipamento fora da empresa.',D50+', art. 7.º'],
+ [3,'Cargas suspensas','Ninguém por baixo','Salvo com proteção adequada. As manobras são planeadas e supervisionadas.',D50+', arts. 33.º e 35.º'],
+ [3,'Sem visibilidade da carga','Sinaleiro','Obrigatório quando o operador não vê todo o percurso.',D50+', art. 35.º'],
+ [3,'Condução de máquinas','Com formação','Só trabalhadores habilitados. Peões protegidos e regras de circulação nas zonas de trabalho.',D50+', art. 32.º'],
+ [3,'Máquinas novas a partir de 2027','20/01/2027','O Regulamento (UE) 2023/1230 substitui a Diretiva Máquinas para o que for colocado no mercado a partir desta data.','Regulamento (UE) 2023/1230'],
+ [4,'EPI','Grátis','O empregador fornece sem custo, em bom estado e adequado ao risco. Só quando o risco não se evita por proteção coletiva ou organização.','DL 348/93; Portaria 988/93'],
+ [5,'Amianto: valor limite','0,01 fibras/cm³','Em vigor desde 1 de junho de 2026. Ultrapassado o limite, o trabalho para de imediato.','DL 266/2007, alterado pelo DL 109/2026'],
+ [5,'Amianto: antes da obra','Identificar','Os materiais que podem conter amianto têm de ser identificados antes do início dos trabalhos.','DL 266/2007, art. 10.º-A'],
+ [6,'Acidente mortal ou grave: ACT','24 horas','O empregador comunica à ACT e à coordenação de segurança em obra. Se não o fizer, comunica a entidade executante no mesmo prazo.',D273+', art. 24.º; Lei 102/2009, art. 111.º'],
+ [6,'Local do acidente grave','Preservar','Suspender os trabalhos que possam destruir vestígios e impedir o acesso, sem prejuízo do socorro.',D273+', art. 24.º'],
+ [6,'Participação à seguradora','24 horas','Prazo do empregador, a contar do conhecimento do acidente.','Lei 98/2009, art. 87.º'],
+ [6,'Trabalhador informa o empregador','48 horas','Se o empregador não presenciou nem soube do acidente.','Lei 98/2009, art. 86.º'],
+ [7,'Combate a incêndios','Ensaios','Meios adequados, em bom estado, com ensaios periódicos e trabalhadores instruídos.',P101+', art. 6.º'],
+ [7,'Vias de emergência','Desobstruídas','Sinalizadas, com iluminação de segurança e portas a abrir para fora.',P101+', art. 5.º'],
+ [7,'Antes de demolir','Cortar redes','Confirmar que água, gás e eletricidade estão cortados. A demolição tem técnico responsável.',D41+', arts. 47.º e 48.º']
+];
+/* diplomas: [tema, nome, assunto, link, confirmado, nota] */
+const LEIS=[
+ [0,'DL 273/2003','Segurança em estaleiros temporários ou móveis: coordenação, PSS, comunicação prévia, compilação técnica',DR+'decreto-lei/273-2003-466181',1,'É a base do trabalho da coordenação de segurança.'],
+ [0,'Decreto 41821/1958','Regulamento de Segurança no Trabalho da Construção Civil: andaimes, aberturas, telhados, demolições, escavações','https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?nid=1768&tabela=leis&nversao=',1,'Mantido em vigor pelo art. 29.º do DL 273/2003.'],
+ [0,'Portaria 101/96','Prescrições mínimas nos locais e postos de trabalho dos estaleiros',DR+'portaria/101-1996-558993',1,'Mantida em vigor pelo art. 29.º do DL 273/2003.'],
+ [0,'Lei 102/2009','Regime jurídico da promoção da segurança e saúde no trabalho',DR+'lei/102-2009-490009',0,'Muitas alterações: usar a versão consolidada.'],
+ [0,'Lei 7/2009','Código do Trabalho',DR+'lei/7-2009-602073',0,''],
+ [0,'Decreto 46427/1965','Instalações provisórias para o pessoal das obras',DR+'decreto/46427-1965-292133',0,''],
+ [0,'Lei 107/2009','Processo das contraordenações laborais',DR+'lei/107-2009-489761',0,''],
+ [1,'DL 50/2005','Equipamentos de trabalho e trabalhos temporários em altura: andaimes, escadas, cordas',DR+'decreto-lei/50-2005-584397',0,'Arts. 36.º a 42.º para trabalhos em altura.'],
+ [3,'DL 103/2008','Colocação de máquinas no mercado e marcação CE',DR+'decreto-lei/103-2008-456188',1,'A diretiva que transpõe é substituída pelo Regulamento (UE) 2023/1230 em 20/01/2027.'],
+ [3,'Regulamento (UE) 2023/1230','Novo regulamento das máquinas','https://eur-lex.europa.eu/PT/legal-content/summary/machinery-safety-requirements.html',1,'Aplica-se a partir de 20/01/2027.'],
+ [3,'DL 330/93','Movimentação manual de cargas',DR+'decreto-lei/330-1993-653125',0,''],
+ [4,'DL 348/93','Utilização de equipamentos de proteção individual',DR+'decreto-lei/348-1993-646298',0,''],
+ [4,'Portaria 988/93','Escolha e utilização dos EPI por atividade',DR+'portaria/988-1993-644960',0,''],
+ [4,'DL 141/95','Sinalização de segurança e saúde no trabalho',DR+'decreto-lei/141-1995-518662',0,''],
+ [4,'Portaria 1456-A/95','Regras de colocação e utilização da sinalização de segurança',DR+'portaria/1456-a-1995-559022',0,''],
+ [4,'Decreto Regulamentar 22-A/98','Sinalização do trânsito, incluindo sinalização temporária de obras',DR+'decreto-regulamentar/22-a-1998-302974',0,''],
+ [5,'DL 182/2006','Exposição dos trabalhadores ao ruído',DR+'decreto-lei/182-2006-539986',0,''],
+ [5,'DL 9/2007','Regulamento Geral do Ruído, com licença especial para trabalhos fora de horas',DR+'decreto-lei/9-2007-522807',0,''],
+ [5,'DL 46/2006','Exposição a vibrações mecânicas',DR+'decreto-lei/46-2006-694051',0,''],
+ [5,'DL 266/2007','Exposição ao amianto',DR+'decreto-lei/266-2007-636752',1,'Alterado pelo DL 109/2026. Ler sempre os dois.'],
+ [5,'DL 109/2026','Novas regras do amianto','https://files.diariodarepublica.pt/1s/2026/05/10400/0037800390.pdf',1,'Em vigor desde 01/06/2026.'],
+ [5,'DL 24/2012','Agentes químicos no trabalho',DR+'decreto-lei/24-2012-543690',0,''],
+ [5,'DL 301/2000','Agentes cancerígenos ou mutagénicos',DR+'decreto-lei/301-2000-616576',0,''],
+ [5,'DL 102-D/2020','Gestão de resíduos, incluindo construção e demolição',DR+'decreto-lei/102-d-2020-150908012',0,''],
+ [6,'Lei 98/2009','Reparação de acidentes de trabalho e doenças profissionais',DR+'lei/98-2009-489505',0,''],
+ [6,'Portaria 14/2018','Participação de acidentes de trabalho',DR+'portaria/14-2018-114509690',0,''],
+ [7,'DL 220/2008','Segurança contra incêndio em edifícios',DR+'decreto-lei/220-2008-439866',0,''],
+ [7,'Portaria 1532/2008','Regulamento técnico de segurança contra incêndio',DR+'portaria/1532-2008-444380',0,'']
+];
+/* ---------- base ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const p2=n=>String(n).padStart(2,'0');
+const agora=(d=new Date())=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes());
+const hoje=()=>agora().slice(0,10);
+const dia=(s,n)=>{const d=new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)+n);return agora(d).slice(0,10)};
+const segunda=(s=hoje())=>{const d=new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));return dia(s,-((d.getDay()+6)%7))};
+const dias=(a,b)=>Math.round((Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10))-Date.UTC(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)))/864e5);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+/* ---------- armazenamento neste aparelho ---------- */
+let dbp,mem=new Map(),semDB=false;
+const db=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open('seguranca-ativa',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function kv(m,k,v){try{const d=await db();return await new Promise((ok,no)=>{const t=d.transaction('kv',m==='get'?'readonly':'readwrite'),o=t.objectStore('kv'),q=m==='get'?o.get(k):m==='put'?o.put(v,k):o.delete(k);if(m==='get')q.onsuccess=()=>ok(q.result);else t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||q.error)})}
+  catch(e){if(m==='put')mem.set(k,v);if(m!=='get'&&!semDB){semDB=true;toast('Este browser não está a guardar os dados ('+(e?.name||'erro')+'). Guarda uma cópia de segurança antes de fechar.',1)}return mem.get(k)}}
+const VAZIO=()=>({v:1,cur:'',works:[],photos:[],regs:[],reps:[],docs:[],sugs:[],draft:null,backup:''});
+let S=VAZIO(),U={v:'inicio',step:0,sel:new Set(),selMode:false,fs:'',fk:'',q:'',tema:-1,kt:'regras',rep:'',ss:'semana'},tSave;
+const save=()=>{clearTimeout(tSave);tSave=setTimeout(flush,350)};
+const flush=()=>{clearTimeout(tSave);return kv('put','S',S)};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
+const imgCache=new Map();
+async function loadImg(id){if(imgCache.has(id))return imgCache.get(id);const s=await kv('get','img:'+id);if(!s)throw new Error('Fotografia em falta');const i=new Image();i.src=s;await i.decode();if(imgCache.size>24)imgCache.delete(imgCache.keys().next().value);imgCache.set(id,i);return i}
+/* ---------- consultas ---------- */
+const W=()=>S.works.find(w=>w.id===S.cur);
+const foto=id=>S.photos.find(p=>p.id===id);
+const regW=()=>S.regs.filter(r=>r.w===S.cur);
+const fotosW=()=>S.photos.filter(p=>p.w===S.cur);
+const tiposDe=e=>e.tipos||[];
+const parcial=e=>!e.res&&e.ph.some(id=>(e.fz?e.fz[id]:foto(id))?.frame==='azul');
+const aberta=r=>!r.res&&!(r.tipos.length===1&&r.tipos[0]==='BP');
+const limite=r=>{const p=PRAZOS.find(x=>x[0]===r.prazo);return p&&p[1]!==null&&r.desde?dia(r.desde,p[1]):null};
+const atrasado=r=>{const l=limite(r);return aberta(r)&&!!l&&l<hoje()};
+function itens(r){if(r.fz)return r.fz;const w=S.works.find(x=>x.id===r.w),o=s=>{const i=(w?.sitios||[]).indexOf(s);return s?(i<0?900:i):999};
+  return r.items.map(id=>S.regs.find(x=>x.id===id)).filter(Boolean).map((e,i)=>[e,i]).sort((a,b)=>o(a[0].sitio)-o(b[0].sitio)||a[1]-b[1]).map(x=>x[0])}
+const rascunho=()=>S.reps.find(r=>r.w===S.cur&&!r.sig);
+const ultimo=()=>{const a=S.reps.filter(r=>r.w===S.cur&&r.sig).sort((x,y)=>y.num-x.num)[0],b=W().base;return a&&a.num>=(b?.num||0)?a:b};
+const corTipo=r=>r.res?'R':['AN','OP','BP'].find(t=>r.tipos.includes(t))||'';
+const tags=r=>r.tipos.map(t=>`<span class="tag ${t}">${t}</span>`).join(' ')+(r.res||parcial(r)?` <span class="tag R">R</span>`:'')||'<span class="tag late">Sem tipo</span>';
+/* ---------- avisos, diálogo, ficheiros ---------- */
+let tT;function toast(m,e){const t=$('#toast');t.textContent=m;t.className=e?'err':'';t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,e?8000:3800)}
+const dlg=$('#dlg');
+function abre(t,b,f){dlg.innerHTML=`<div class="dh"><h2>${t}</h2><button class="x" data-a="fecha" aria-label="Fechar">×</button></div><div class="db">${b}</div>${f?`<div class="df">${f}</div>`:''}`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+const fecha=()=>dlg.open&&dlg.close();
+dlg.addEventListener('close',()=>{U.reg='';flush();render()});
+async function entrega(blob,nome){
+  const dl=window.claude?.use?await window.claude.use('downloads'):null;
+  if(dl){try{await dl.save({filename:nome,data:blob});toast('Guardado: '+nome)}catch(e){toast(e?.code==='declined'?'Não foi guardado: o pedido foi recusado.':'Não foi possível guardar ('+(e?.code||'erro')+').',1);return false}return true}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Guardado nas transferências: '+nome);return true}
+const podePartilhar=()=>{try{return !window.claude?.use&&!!navigator.canShare?.({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]})}catch(e){return false}};
+/* ---------- fotografias ---------- */
+async function exif(f){try{const b=new DataView(await f.slice(0,262144).arrayBuffer());if(b.getUint16(0)!==0xFFD8)return'';let o=2;while(o<b.byteLength-10){const m=b.getUint16(o),n=b.getUint16(o+2);if(m===0xFFE1&&b.getUint32(o+4)===0x45786966){const t=o+10,le=b.getUint16(t)===0x4949,u2=x=>b.getUint16(x,le),u4=x=>b.getUint32(x,le);
+  const ler=(d,tag)=>{const c=u2(d);for(let i=0;i<c;i++){const e=d+2+i*12;if(u2(e)===tag)return e}return 0},txt=e=>{let s='';const q=t+u4(e+8);for(let i=0;i<19;i++)s+=String.fromCharCode(b.getUint8(q+i));return/^\d{4}:\d\d:\d\d \d\d:\d\d/.test(s)&&s[0]!=='0'?s.slice(0,4)+'-'+s.slice(5,7)+'-'+s.slice(8,10)+'T'+s.slice(11,16):''};
+  const d0=t+u4(t+4),x=ler(d0,0x8769);if(x){const e=ler(t+u4(x+8),0x9003);if(e){const v=txt(e);if(v)return v}}const e2=ler(d0,0x132);return e2?txt(e2):''}if((m&0xFF00)!==0xFF00)break;o+=2+n}}catch(e){}return''}
+async function novaFoto(f,cam){
+  if(/hei[cf]/i.test(f.type+f.name))throw new Error(f.name+': formato HEIC. No iPhone, em Definições > Câmara > Formatos, escolhe "Mais compatível".');
+  const x=await exif(f),u=URL.createObjectURL(f);try{const im=new Image();im.src=u;try{await im.decode()}catch(e){throw new Error((f.name||'Ficheiro')+': o browser não abre esta imagem.')}
+  const red=(m,q)=>{const s=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return[c.toDataURL('image/jpeg',q),c.width,c.height]};
+  const [d,w,h]=red(1800,.85),[th]=red(340,.72),id=uid();await kv('put','img:'+id,d);
+  const p={id,w:S.cur,ts:cam?agora():x||agora(new Date(f.lastModified||Date.now())),src:cam?'camera':x?'exif':'ficheiro',sitio:S.draft?.sitio||'',th,iw:w,ih:h,marks:[],frame:'',reg:'',u:Date.now()};S.photos.push(p);return p}finally{URL.revokeObjectURL(u)}}
+const FONTE={camera:'Hora da captura',exif:'Hora gravada na foto',ficheiro:'Hora do ficheiro: confirmar',manual:'Hora corrigida à mão',relatorio:'Vinda do relatório anterior'};
+async function miniatura(p){try{const im=await loadImg(p.id),s=340/Math.max(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);drawMarks(x,p.marks,c.width,c.height,im);p.th=c.toDataURL('image/jpeg',.75)}catch(e){}}
+/* ---------- marcas ---------- */
+function drawMarks(x,M,W,H,im){for(const m of [...M.filter(q=>q.t==='ocultar'),...M.filter(q=>q.t!=='ocultar')]){x.save();x.strokeStyle=x.fillStyle=m.c;x.lineWidth=Math.max(1.5,m.w*W);x.lineCap=x.lineJoin='round';const P=(m.p||[]).map(q=>[q[0]*W,q[1]*H]);
+  if(m.t==='livre'){x.beginPath();P.forEach((q,i)=>{if(!i)x.moveTo(...q);else if(i<P.length-1){const n=P[i+1];x.quadraticCurveTo(q[0],q[1],(q[0]+n[0])/2,(q[1]+n[1])/2)}else x.lineTo(...q)});x.stroke()}
+  else if(m.t==='linha'||m.t==='seta'){const [a,b]=P;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();if(m.t==='seta'){const g=Math.atan2(b[1]-a[1],b[0]-a[0]),l=x.lineWidth*4.2;x.beginPath();x.moveTo(b[0]+Math.cos(g)*x.lineWidth,b[1]+Math.sin(g)*x.lineWidth);for(const s of[-1,1])x.lineTo(b[0]-l*Math.cos(g+s*.5),b[1]-l*Math.sin(g+s*.5));x.closePath();x.fill()}}
+  else if(m.t==='circulo'||m.t==='caixa'||m.t==='ocultar'){const [a,b]=P,l=Math.min(a[0],b[0]),t=Math.min(a[1],b[1]),w=Math.abs(a[0]-b[0]),h=Math.abs(a[1]-b[1]);
+    if(m.t==='circulo'){x.beginPath();x.ellipse(l+w/2,t+h/2,w/2,h/2,0,0,7);x.stroke()}else if(m.t==='caixa')x.strokeRect(l,t,w,h);
+    else if(w>2&&h>2){const n=7,c=document.createElement('canvas'),k=im.naturalWidth/W;c.width=n;c.height=Math.max(3,Math.round(n*h/w));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,l*k,t*k,w*k,h*k,0,0,c.width,c.height);x.imageSmoothingEnabled=false;x.drawImage(c,l,t,w,h)}}
+  else if(m.t==='texto'){const s=m.s*W;x.font='700 '+s+'px Arial,Helvetica,sans-serif';x.textBaseline='top';const ls=m.x.split('\n'),w=Math.max(...ls.map(q=>x.measureText(q).width));x.fillStyle='rgba(255,255,255,.92)';x.fillRect(P[0][0]-s*.3,P[0][1]-s*.25,w+s*.6,ls.length*s*1.15+s*.4);x.fillStyle=m.c;ls.forEach((q,i)=>x.fillText(q,P[0][0],P[0][1]+i*s*1.15))}
+  x.restore()}}
+let E=null;const TOOLS=[['livre','Traço'],['circulo','Círculo'],['seta','Seta'],['linha','Linha'],['caixa','Caixa'],['texto','Texto'],['ocultar','Ocultar rosto'],['mover','Mover']],CORES=['#e30613','#ff6600','#1f9a45','#1fa3dc','#ffd400','#111111'];
+async function editar(id,volta){const p=foto(id);if(!p)return;let im;try{im=await loadImg(id)}catch(e){return toast('Não encontrei esta fotografia neste aparelho.',1)}
+  const r=S.regs.find(x=>x.ph.includes(id));E={p,im,M:clone(p.marks||[]),re:[],t:'livre',c:r&&!r.tipos.includes('AN')&&r.tipos.includes('OP')?'#ff6600':'#e30613',w:.008,sel:-1,volta};if(dlg.open)dlg.close();$('#ed').hidden=false;edUI()}
+function edUI(){const e=$('#ed');e.innerHTML=`<div class="eb"><button class="tb" data-e="sair">Cancelar</button><button class="tb" data-e="undo" aria-label="Desfazer">Desfazer</button><button class="tb" data-e="redo">Refazer</button><button class="tb" data-e="del" ${E.sel<0?'disabled':''}>Apagar</button><span class="sp"></span><button class="tb ok" data-e="ok">Guardar</button></div><div class="cv"><canvas></canvas></div><div class="eb">${TOOLS.map(([k,n])=>`<button class="tb" data-t="${k}" aria-pressed="${E.t===k}">${n}</button>`).join('')}${CORES.map(c=>`<button class="co" data-c="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${E.c===c}"></button>`).join('')}${[['Fino',.005],['Médio',.008],['Grosso',.014]].map(([n,v])=>`<button class="tb" data-w="${v}" aria-pressed="${E.w===v}">${n}</button>`).join('')}</div>`;
+  const cv=$('canvas',e),b=$('.cv',e),s=Math.min((b.clientWidth-16)/E.im.naturalWidth,(b.clientHeight-16)/E.im.naturalHeight),d=Math.min(2,devicePixelRatio||1);cv.style.width=E.im.naturalWidth*s+'px';cv.style.height=E.im.naturalHeight*s+'px';cv.width=E.im.naturalWidth*s*d;cv.height=E.im.naturalHeight*s*d;E.cv=cv;edDraw();
+  cv.onpointerdown=v=>{v.preventDefault();try{cv.setPointerCapture(v.pointerId)}catch(_){}const q=edPt(v);if(E.t==='mover'){E.sel=edHit(q);E.drag=E.sel<0?null:q;E.antes=clone(E.M);edDraw();$('[data-e=del]').disabled=E.sel<0;return}
+    if(E.t==='texto'){edTexto(q);return}E.re=[];E.n={t:E.t,c:E.c,w:E.w,p:E.t==='livre'?[q]:[q,q]};E.M.push(E.n);edDraw()};
+  cv.onpointermove=v=>{const q=edPt(v);if(E.drag){const m=E.M[E.sel];m.p=m.p.map(a=>[a[0]+q[0]-E.drag[0],a[1]+q[1]-E.drag[1]]);E.drag=q;edDraw()}else if(E.n){if(E.n.t==='livre'){const l=E.n.p.at(-1);if(Math.hypot(l[0]-q[0],l[1]-q[1])>.004)E.n.p.push(q)}else E.n.p[1]=q;edDraw()}};
+  cv.onpointerup=cv.onpointercancel=()=>{if(E.n){const a=E.n.p;if(a.length<2||a.every(k=>Math.hypot(k[0]-a[0][0],k[1]-a[0][1])<.008))E.M.pop();E.n=null;edDraw()}E.drag=null}}
+const edPt=v=>{const r=E.cv.getBoundingClientRect(),c=n=>Math.round(Math.max(0,Math.min(1,n))*1e4)/1e4;return[c((v.clientX-r.left)/r.width),c((v.clientY-r.top)/r.height)]};
+function edBox(m){const x=m.p.map(a=>a[0]),y=m.p.map(a=>a[1]);let b=[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)];if(m.t==='texto'){const l=m.x.split('\n'),k=E.cv.width/E.cv.height;b[2]+=Math.max(...l.map(t=>t.length))*m.s*.56;b[3]+=l.length*m.s*1.2*k}return b}
+function edHit(q){for(let i=E.M.length-1;i>=0;i--){const b=edBox(E.M[i]);if(q[0]>b[0]-.03&&q[0]<b[2]+.03&&q[1]>b[1]-.03&&q[1]<b[3]+.03)return i}return-1}
+function edDraw(){const c=E.cv,x=c.getContext('2d');x.drawImage(E.im,0,0,c.width,c.height);drawMarks(x,E.M,c.width,c.height,E.im);if(E.sel>=0&&E.M[E.sel]){const b=edBox(E.M[E.sel]);x.setLineDash([7,5]);x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(b[0]*c.width-8,b[1]*c.height-8,(b[2]-b[0])*c.width+16,(b[3]-b[1])*c.height+16);x.setLineDash([])}}
+function edTexto(q){$('.tx',$('#ed'))?.remove();const d=document.createElement('form');d.className='tx';d.innerHTML='<input type="text" aria-label="Texto na foto" placeholder="Escreve o texto" autocomplete="off"><button class="tb ok">Pôr na foto</button>';$('.cv',$('#ed')).append(d);const i=$('input',d);setTimeout(()=>i.focus(),30);d.onsubmit=e=>{e.preventDefault();if(i.value.trim()){E.re=[];E.M.push({t:'texto',c:E.c,w:E.w,s:E.w<.006?.028:E.w>.01?.06:.042,p:[q],x:i.value.trim()});edDraw()}d.remove()}}
+$('#ed').addEventListener('click',async v=>{const b=v.target.closest('button');if(!b||!E)return;const d=b.dataset;
+  if(d.t){E.t=d.t;E.sel=-1;edUI()}else if(d.c){E.c=d.c;edUI()}else if(d.w){E.w=+d.w;edUI()}
+  else if(d.e==='undo'){if(E.M.length){E.re.push(E.M.pop());E.sel=-1;edDraw()}}else if(d.e==='redo'){if(E.re.length){E.M.push(E.re.pop());edDraw()}}
+  else if(d.e==='del'){if(E.sel>=0){E.M.splice(E.sel,1);E.sel=-1;edUI()}}
+  else if(d.e==='sair'||d.e==='ok'){const f=E.volta;if(d.e==='ok'){E.p.marks=E.M;E.p.u=Date.now();await miniatura(E.p);flush();toast('Marcas guardadas')}E=null;$('#ed').hidden=true;$('#ed').innerHTML='';render();f&&f()}});
+addEventListener('resize',()=>{if(E&&!$('.tx',$('#ed')))edUI()});
+/* ---------- ícones e navegação ---------- */
+const IC={inicio:'<path d="M4 11.500 12 4.500l8 7V20h-5.500v-5.500h-5V20H4z"/>',semana:'<path d="M4 5h16v15H4zM4 9.5h16M8 3v4M16 3v4M8 14l2.5 2.5L16 12"/>',captura:'<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.3" r="3.4"/>',galeria:'<path d="M4 5h16v14H4zM4 16l4.5-4.5 4 4 3-3L20 17"/><circle cx="15.5" cy="9" r="1.4"/>',relatorio:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 15.5h6"/>',saber:'<path d="M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.500zM12 6.500v13"/>',sugestoes:'<path d="M9 17.500h6M10 20.500h4M12 3.500a6 6 0 0 0-3.500 10.900V15h7v-.6A6 6 0 0 0 12 3.500z"/>',obra:'<path d="M4 20h16M6 20V5h8v15M14 10h4v10M9 9h2M9 13h2M9 17h2"/>'};
+const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const NAV=[['inicio','Início'],['semana','Semana'],['captura','Captura'],['galeria','Galeria'],['relatorio','Relatório'],['saber','Conhecimento','Saber'],['sugestoes','Sugestões','Sugerir'],['obra','Obra']];
+function vai(v){U.v=v;U.sel.clear();U.selMode=false;render();$('#main').scrollTop=0;const e=$('#view');e.classList.remove('ent');void e.offsetWidth;e.classList.add('ent')}
+const GRUPO={inicio:'Obra',relatorio:'Relatórios',saber:'Apoio',obra:'Gestão'};
+/* ---------- vistas ---------- */
+function render(){
+  const w=W(),m=matchMedia('(max-width:760px)').matches;
+  $('#rail').innerHTML=w?NAV.map(([k,n,s])=>`${GRUPO[k]?`<h6>${GRUPO[k]}</h6>`:''}<button data-a="vai" data-v="${k}" ${U.v===k?'aria-current="page"':''}>${ic(k)}<span>${m&&s?s:n}</span></button>`).join('')+`<span class="gap"></span><small>${S.backup?'Última cópia de segurança: '+mm(S.backup)+'.':'Ainda sem cópia de segurança.'}</small>`:'';
+  $('#obraSel').hidden=!w;$('#selObra').innerHTML=S.works.map(x=>`<option value="${esc(x.id)}" ${x.id===S.cur?'selected':''}>${esc(x.curto||x.nome)}</option>`).join('')+'<option value="+">Nova obra…</option>';
+  $('#view').innerHTML=w?VISTA[U.v]():VISTA.inicio();
+  if(U.v==='relatorio'&&w)depoisRel();
+}
+const cardReg=r=>{const p=foto(r.ph[0]),l=limite(r);return `<button class="rg" data-a="reg" data-id="${r.id}"><span class="im">${p?`<img src="${p.th}" alt="">`:'Sem foto'}${r.ph.length>1?`<i>${r.ph.length}</i>`:''}</span><span><b>${esc(r.risco||'Risco por indicar')}</b><p>${esc([r.ev,r.med].filter(Boolean).join(' ')||'Falta a descrição')}</p></span><span class="st"><span>${tags(r)}</span>${r.res?'<span class="mut">Resolvido</span>':atrasado(r)?`<span class="late">${pl(dias(l,hoje()),'dia','dias')} fora do prazo</span>`:`<span class="mut">${r.tipos.join()==='BP'?mm(r.desde):l?'até '+mm(l):esc(r.prazo||'Sem prazo')}</span>`}</span></button>`};
+function porSitio(l){const o=[...W().sitios,...new Set(l.map(r=>r.sitio).filter(s=>s&&!W().sitios.includes(s))),''];return o.map(s=>{const q=l.filter(r=>(r.sitio||'')===s);return q.length?`<section><div class="sit"><h2>${esc(s||'Sem sítio indicado')}</h2><span class="mut">${pl(q.length,'registo','registos')}</span></div><div class="regs">${q.map(cardReg).join('')}</div></section>`:''}).join('')}
+const VISTA={
+semana(){const w=W(),a=segunda(),b=dia(a,6),l=regW(),ab=l.filter(aberta),nov=l.filter(r=>r.ts&&r.ts.slice(0,10)>=a),at=ab.filter(atrasado),fs=fotosW().filter(p=>p.ts&&p.ts.slice(0,10)>=a&&p.ts.slice(0,10)<=b),d=rascunho(),n=d?d.num:(ultimo()?.num||0)+1;
+  const sh=U.ss==='atraso'?at:U.ss==='novos'?nov:U.ss==='fechados'?l.filter(r=>!aberta(r)):ab;
+  return `<div class="head"><div><h1>Semana</h1><p>De ${mm(a).slice(0,5)} a ${mm(b)}. ${d?`O relatório n.º ${n} está em preparação.`:`O próximo relatório é o n.º ${n}. Parte do n.º ${n-1} e junta o que registares esta semana.`}</p></div><div class="row"><button class="btn" data-a="${d?'continuar':'gerar'}">${ic('relatorio')}${d?'Continuar relatório':'Gerar relatório'}</button><button class="btn p" data-a="vai" data-v="captura">${ic('captura')}Registar no local</button></div></div>
+  <section class="kpi"><div><b>${fs.length}</b><span>fotografias esta semana</span></div><div><b>${nov.length}</b><span>registos novos</span></div><div><b>${ab.length}</b><span>anomalias em aberto</span></div><div class="${at.length?'bad':''}"><b>${at.length}</b><span>fora do prazo</span></div></section>
+  <div class="chips">${[['semana','Em aberto'],['atraso','Fora do prazo'],['novos','Novos esta semana'],['fechados','Resolvidos e boas práticas']].map(([k,t])=>`<button class="chip" data-a="ss" data-v="${k}" aria-pressed="${U.ss===k}">${t}</button>`).join('')}</div>
+  ${sh.length?porSitio(sh):'<div class="empty"><b>Nada nesta lista</b></div>'}`},
+captura(){const d=S.draft??=novoReg(),w=W();
+  return `<div class="head"><div><h1>Captura</h1><p>Indica onde estás e fotografa. Cada fotografia fica com a data e a hora.</p></div></div>
+  <div class="panel g"><h2>Onde estás</h2><div class="chips">${w.sitios.map(s=>`<button class="chip" data-a="dsit" data-v="${esc(s)}" aria-pressed="${d.sitio===s}">${esc(s)}</button>`).join('')}<button class="chip" data-a="novoSitio">+ Outro sítio</button></div>
+  <div class="row"><button class="btn p big" data-a="cam">${ic('captura')}Tirar fotografia</button><button class="btn big" data-a="gal">${ic('galeria')}Escolher da pasta ou galeria</button></div>
+  ${d.ph.length?`<div class="tray">${d.ph.map(id=>pcReg(id)).join('')}</div>`:''}</div>
+  ${d.ph.length||d.risco||d.ev||d.med?`<div class="panel g"><h2>O que se passa aqui</h2>${formReg(d,'draft')}<div class="row"><button class="btn p" data-a="dsave">Guardar registo</button>${d.ph.length?`<button class="btn" data-a="dfotos">Guardar só as fotografias</button>`:''}<button class="btn link d" data-a="dlimpa" data-arm="Confirmar: apagar">Descartar</button></div></div>`:`<p class="mut">Depois da primeira fotografia aparecem aqui o tipo, o risco e a descrição. Para um registo sem fotografia, <button class="btn link s" data-a="dsem">escreve só a descrição</button>.</p>`}`},
+galeria(){const l=fotosW(),w=W(),k=U.fk,f=l.filter(p=>(!U.fs||(p.sitio||'-')===U.fs)&&(!k||k==='livres'&&!p.reg||k==='semana'&&p.ts.slice(0,10)>=segunda()));const g=new Map();f.sort((a,b)=>(b.ts||'').localeCompare(a.ts||'')).forEach(p=>{const q=p.ts?p.ts.slice(0,10):'';g.has(q)||g.set(q,[]);g.get(q).push(p)});
+  return `<div class="head"><div><h1>Galeria</h1><p>${pl(l.length,'fotografia','fotografias')} desta obra. Seleciona várias para criar um registo ou pôr no relatório.</p></div><div class="row"><button class="btn" data-a="gal2">Adicionar fotografias</button><button class="btn" data-a="selm" aria-pressed="${U.selMode}">${U.selMode?'Terminar seleção':'Selecionar'}</button></div></div>
+  <div class="g3"><label class="f">Sítio<select id="gSit" data-c="fs"><option value="">Todos</option>${w.sitios.map(s=>`<option ${U.fs===s?'selected':''}>${esc(s)}</option>`).join('')}<option value="-" ${U.fs==='-'?'selected':''}>Sem sítio</option></select></label><label class="f">Mostrar<select id="gK" data-c="fk"><option value="">Todas</option><option value="semana" ${k==='semana'?'selected':''}>Esta semana</option><option value="livres" ${k==='livres'?'selected':''}>Ainda sem registo</option></select></label></div>
+  ${U.selMode?`<div class="panel row" style="position:sticky;top:-10px;z-index:3"><b style="flex:1">${pl(U.sel.size,'selecionada','selecionadas')}</b><button class="btn p s" data-a="selReg" ${U.sel.size?'':'disabled'}>Criar um registo</button><button class="btn s" data-a="selRel" ${U.sel.size?'':'disabled'}>Pôr no relatório</button><button class="btn s d" data-a="selDel" data-arm="Confirmar: apagar" ${U.sel.size?'':'disabled'}>Apagar</button></div>`:''}
+  ${f.length?[...g].map(([d,q])=>`<section style="display:grid;gap:12px"><div class="sit"><h2>${d?mm(d):'Do relatório anterior'}</h2><span class="mut">${q.length}</span></div><div class="ph">${q.map(p=>pc(p,U.selMode,U.sel.has(p.id),U.selMode?'sel':'foto')).join('')}</div></section>`).join(''):'<div class="empty"><b>Sem fotografias aqui</b><button class="btn p" data-a="vai" data-v="captura">Fotografar</button></div>'}`},
+relatorio(){const r=S.reps.find(x=>x.id===U.rep&&x.w===S.cur);if(!r)return listaRel();return verRel(r)},
+saber(){const q=U.q.trim().toLowerCase(),n=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),ok=a=>!q||q.split(/\s+/).every(p=>n(a.join(' ')).includes(n(p).replace(/(coes|cao|oes|ao|es|s)$/,''))),R=REGRAS.filter(r=>(U.tema<0||r[0]===U.tema)&&ok([...r.slice(1),TEMAS[r[0]]])),L=LEIS.filter(r=>(U.tema<0||r[0]===U.tema)&&ok([r[1],r[2],r[5],TEMAS[r[0]]])),D=S.docs.filter(d=>ok([d.nome,d.nota||'']));
+  return `<div class="head"><div><h1>Conhecimento</h1><p>Regras portuguesas de segurança na construção, com o artigo de onde vêm. São resumos: em caso de dúvida vale o texto oficial.</p></div></div>
+  <div class="panel g"><label class="f">Procurar<input type="search" id="kq" data-f="U.q" value="${esc(U.q)}" placeholder="guarda-corpos, escavação, escada, amianto…"></label><div class="chips"><button class="chip" data-a="tema" data-v="-1" aria-pressed="${U.tema<0}">Todos os temas</button>${TEMAS.map((t,i)=>`<button class="chip" data-a="tema" data-v="${i}" aria-pressed="${U.tema===i}">${t}</button>`).join('')}</div></div>
+  <div class="steps">${[['regras','Regras e medidas',R.length],['leis','Legislação',L.length],['docs','Os meus documentos',D.length]].map(([k,t,c])=>`<button data-a="kt" data-v="${k}" ${U.kt===k?'aria-current="step"':''}>${t} <span class="mut">${c}</span></button>`).join('')}</div>
+  <div class="kn">${U.kt==='regras'?(R.map(r=>`<article><div><h3>${esc(r[1])}</h3><p>${esc(r[3])}</p><span class="art">${esc(r[4])}</span> <button class="btn link s" data-a="usar" data-i="${REGRAS.indexOf(r)}">Usar num registo</button></div><div class="big">${esc(r[2])}</div></article>`).join('')||nada()):U.kt==='leis'?(L.map(r=>`<article><div><h3>${esc(r[1])}</h3><p>${esc(r[2])}. ${esc(r[5])}</p><span class="art ${r[4]?'BP':'mut'}">${r[4]?'Situação confirmada em 30/12/2026':'Confirmar a versão em vigor no texto oficial'}</span></div><a class="btn s" href="${esc(r[3])}" target="_blank" rel="noopener">Texto oficial</a></article>`).join('')||nada())+'<p class="mut sm" style="padding-top:14px">Lista de consulta, não exaustiva. Se faltar um diploma, pede-o em Sugestões.</p>':`<div class="row" style="padding:16px 0"><button class="btn p" data-a="addDoc">Adicionar documento</button><span class="mut">PSS, procedimentos, normas, modelos. Ficam neste aparelho.</span></div>`+(D.map(d=>`<article><div><h3>${esc(d.nome)}</h3><p>${(d.tam/1048576).toFixed(1).replace('.',',')} MB, adicionado em ${mm(d.ts)}</p></div><div class="row"><button class="btn s" data-a="verDoc" data-id="${d.id}">Guardar cópia</button><button class="btn s d" data-a="delDoc" data-id="${d.id}" data-arm="Confirmar">Apagar</button></div></article>`).join('')||'<div class="empty"><b>Ainda sem documentos</b></div>')}</div>`},
+sugestoes(){const s=S.sug??={tipo:'Melhoria',onde:'Captura',txt:''},l=S.sugs;return `<div class="head"><div><h1>Sugestões</h1><p>O que falta, o que atrapalha e o que devia ser diferente. É daqui que saem as próximas atualizações.</p></div></div>
+  <div class="panel g"><div class="g2"><label class="f">Tipo<select id="sgT" data-f="S.sug.tipo">${['Melhoria','Erro','Função nova','Legislação em falta'].map(t=>`<option ${s.tipo===t?'selected':''}>${t}</option>`).join('')}</select></label><label class="f">Onde<select id="sgO" data-f="S.sug.onde">${['Geral',...NAV.slice(1).map(x=>x[1])].map(t=>`<option ${s.onde===t?'selected':''}>${t}</option>`).join('')}</select></label></div><label class="f">O que precisas<textarea id="sgX" rows="4" data-f="S.sug.txt" placeholder="Ex.: quero juntar duas anomalias numa só.">${esc(s.txt)}</textarea></label><div class="row"><button class="btn p" data-a="sgAdd">Guardar sugestão</button></div></div>
+  ${l.length?`<section><div class="sit"><h2>As tuas sugestões</h2><span class="mut">${l.filter(x=>!x.env).length} por enviar</span></div>${l.slice().reverse().map(x=>`<div class="prop"><p><b>${esc(x.tipo)}, ${esc(x.onde)}</b><br>${esc(x.txt)}<br><span class="mut sm">${mm(x.ts)} ${x.ts.slice(11,16)}${x.env?', enviada':''}</span></p><button class="x" data-a="sgDel" data-id="${x.id}" aria-label="Apagar sugestão">×</button></div>`).join('')}<div class="row" style="margin-top:14px"><button class="btn p" data-a="sgCopia">Copiar para enviar</button><button class="btn" data-a="sgFich">Guardar em ficheiro</button></div><p class="mut sm" style="margin-top:8px">Nesta versão as sugestões ficam neste aparelho até as enviares.</p></section>`:''}
+  <section style="display:grid;gap:14px"><h2>Como a ferramenta vai evoluir</h2><div class="evo"><div><span>Agora, piloto</span><h3>Tu registas, a ferramenta monta</h3><p>Fotografas, marcas e descreves. O relatório é montado por regras fixas, por obra e por sítio. Ainda não há inteligência artificial.</p></div><div><span>A seguir</span><h3>Dentro da Obrify</h3><p>Conta própria, telemóvel e computador sempre iguais, fotografias da equipa numa só galeria e sugestões entregues sem copiar.</p></div><div><span>Depois</span><h3>Agente de segurança</h3><p>Tiras a fotografia. O agente propõe o risco, a descrição, a medida e o artigo, e escreve o relatório da semana com tudo o que carregaste.</p></div><div><span>Em todas as fases</span><h3>Quem decide és tu</h3><p>A coordenadora confere, corrige e assina. Nenhum relatório fica fechado sem a tua assinatura.</p></div></div></section>`},
+obra(){const w=W(),b=w.base;const ta=(t,f,v,n,rows=5)=>`<label class="f">${t}<span>${n}</span><textarea rows="${rows}" data-l="${f}" id="o-${f.replace(/\W/g,'')}">${esc(v.join('\n'))}</textarea></label>`;
+  return `<div class="head"><div><h1>Obra</h1><p>O que aqui estiver entra em todos os relatórios novos desta obra.</p></div></div>
+  <div class="panel g"><h2>Identificação</h2><div class="g2"><label class="f">Nome curto<input type="text" id="oc" data-f="w.curto" value="${esc(w.curto)}"></label><label class="f">Responsável pela visita<input type="text" id="or" data-f="w.base.resp" value="${esc(b.resp)}"></label></div><label class="f">Nome completo da obra<input type="text" id="on" data-f="w.nome" value="${esc(w.nome)}"></label><div class="g2"><label class="f">Dono da obra<input type="text" id="od" data-f="w.dono" value="${esc(w.dono)}"></label><label class="f">Empreiteiros<input type="text" id="oe" data-f="w.empreit" value="${esc(w.empreit)}"></label></div></div>
+  <div class="panel g"><h2>Listas</h2><p class="mut">Uma linha para cada um.</p><div class="g2">${ta('Sítios da obra','w.sitios',w.sitios,'Pela ordem em que devem sair no relatório',9)}${ta('Com conhecimento','w.base.conh',b.conh,'Nome e empresa',9)}${ta('Acompanhado por','w.base.acomp',b.acomp,'Nome e empresa',3)}${ta('Equipamentos','w.base.eq',b.eq,'Presentes em obra',3)}</div></div>
+  <div class="panel g"><h2>Quem toma conhecimento</h2><div class="g2">${[['coord','Coordenador de Segurança'],['fisc','Fiscalização da Empreitada'],['dir','Director de Obra da Empreitada'],['tec','Técnicos de Segurança da Empreitada']].map(([k,t])=>`<label class="f">${t}<input type="text" id="oa${k}" data-f="w.base.ass.${k}" value="${esc(b.ass[k])}"></label>`).join('')}</div></div>
+  <div class="panel g"><h2>Cópia de segurança e outro aparelho</h2><p class="mut">Os dados estão só neste browser. Guarda a cópia no fim do dia. Para passar do telemóvel para o computador, guarda a cópia num e abre-a no outro: os registos juntam-se sem duplicar.</p><div class="row"><button class="btn p" data-a="backup">Guardar cópia</button><button class="btn" data-a="importar">Abrir cópia</button></div></div>`}
+};
+const nada=()=>'<div class="empty"><b>Sem resultados</b><span>Tenta outra palavra ou outro tema.</span></div>';
+const pc=(p,ck,on,a)=>`<div class="pc ${on?'on':''}"><button data-a="${a}" data-id="${p.id}" aria-label="${esc((p.sitio||'Fotografia')+' '+mm(p.ts))}" ${ck?`aria-pressed="${on}"`:''}><img src="${p.th}" alt="" loading="lazy"></button>${ck?`<span class="ck">${on?'✓':''}</span>`:''}${p.marks.length?'<span class="mk">marcada</span>':''}<div class="cap"><b>${esc(p.sitio||'Sem sítio')}</b>${p.ts?mm(p.ts).slice(0,5)+' '+p.ts.slice(11,16):'n.º 43'.replace('43',W().base?.num||'')}${p.reg?'':' · sem registo'}</div></div>`;
+const pcReg=id=>{const p=foto(id);return p?`<div class="pc"><button data-a="marcar" data-id="${id}" aria-label="Marcar fotografia"><img src="${p.th}" alt=""></button><div class="cap"><b>${p.ts?mm(p.ts)+' '+p.ts.slice(11,16):'Do relatório anterior'}</b>${FONTE[p.src]}</div><div class="row"><button class="btn s p" data-a="marcar" data-id="${id}">Marcar</button><button class="btn s" data-a="foto" data-id="${id}">Detalhes</button><button class="btn s d" data-a="tiraFoto" data-id="${id}" data-arm="Confirmar">Retirar</button></div></div>`:''};
+/* ---------- registos ---------- */
+const novoReg=()=>({id:uid(),w:S.cur,tipos:[],risco:'',ev:'',med:'',base:'',baseOn:false,prazo:'',resp:'EE',sitio:S.lastSit||'',ph:[],ts:'',desde:'',res:false,u:0});
+const alvo=k=>k==='draft'?S.draft:S.regs.find(r=>r.id===U.reg);
+function formReg(r,k){const rk=riscoDe(r.risco);return `<div class="tipos" role="group" aria-label="Tipo">${Object.entries(TIPO).map(([t,[n,d]])=>`<button class="${t}" data-a="tipo" data-k="${k}" data-v="${t}" aria-pressed="${t==='R'?r.res:r.tipos.includes(t)}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
+  <label class="f">Risco<input type="text" id="${k}-ri" data-f="${k}.risco" list="lr" value="${esc(r.risco)}" placeholder="Escolhe ou escreve"></label><datalist id="lr">${RISCOS.map(x=>`<option value="${x[1]}">`).join('')}</datalist>
+  <div class="chips">${RISCOS.slice(0,10).map(x=>`<button class="chip" data-a="risco" data-k="${k}" data-v="${x[0]}" aria-pressed="${r.risco===x[1]}">${x[1]}</button>`).join('')}</div>
+  ${rk?`<label class="f">Frases prontas para ${esc(rk[1].toLowerCase())}<span>Preenche a descrição, a medida e a base legal. Podes alterar tudo.</span><select id="${k}-fr" data-c="frase" data-k="${k}"><option value="">Escolher…</option>${rk[5].map((f,i)=>`<option value="${rk[0]}:${i}">${esc(f[0])}</option>`).join('')}</select></label>`:''}
+  <div class="g2"><label class="f">Descrição<span>O que se vê no local</span><textarea id="${k}-ev" rows="4" data-f="${k}.ev">${esc(r.ev)}</textarea></label><label class="f">Medida a implementar<span>Sai a negrito no relatório</span><textarea id="${k}-me" rows="4" data-f="${k}.med">${esc(r.med)}</textarea></label></div>
+  <div class="g3"><label class="f">Prazo<select id="${k}-pz" data-f="${k}.prazo"><option value="">Escolher…</option>${PRAZOS.map(p=>`<option ${r.prazo===p[0]?'selected':''}>${p[0]}</option>`).join('')}</select></label><label class="f">Responsável<input type="text" id="${k}-rs" data-f="${k}.resp" value="${esc(r.resp)}"></label><label class="f">Sítio<select id="${k}-si" data-f="${k}.sitio"><option value="">Por indicar</option>${[...new Set([...W().sitios,r.sitio].filter(Boolean))].map(s=>`<option ${r.sitio===s?'selected':''}>${esc(s)}</option>`).join('')}</select></label></div>
+  <label class="f">Base legal<input type="text" id="${k}-ba" data-f="${k}.base" value="${esc(r.base)}" placeholder="Ex.: DL 50/2005, art. 38.º"></label><label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="${k}-bo" data-f="${k}.baseOn" ${r.baseOn?'checked':''}><span>Mostrar a base legal no relatório</span></label>`}
+function abreReg(id){U.reg=id;const r=alvo('reg');if(!r)return;const lock=S.reps.some(x=>x.fz&&x.fz.some(e=>e.id===id));abre('Registo',`${lock?'<p class="mut">Já saiu num relatório assinado. O que mudares aqui só aparece nos próximos.</p>':''}<div class="tray">${r.ph.map(pcReg).join('')}</div><div class="row"><button class="btn s" data-a="cam" data-k="reg">Tirar fotografia</button><button class="btn s" data-a="gal" data-k="reg">Juntar fotografias</button></div>${formReg(r,'reg')}<p class="mut sm">Em aberto desde ${mm(r.desde)}.</p>`,`<button class="btn d" data-a="delReg" data-arm="Confirmar: apagar registo">Apagar</button><button class="btn p" data-a="fecha">Guardar e fechar</button>`)}
+function guardaDraft(){const d=S.draft;if(!d.ev.trim()&&!d.med.trim()&&!d.risco.trim())return toast('Falta dizer o que se passa: escolhe um risco ou escreve a descrição.',1);if(!d.tipos.length&&!d.res)return toast('Escolhe o tipo: anomalia, oportunidade de melhoria ou boa prática.',1);
+  const f=d.ph.map(foto).filter(Boolean);d.ts=agora();d.desde=f.map(p=>p.ts.slice(0,10)).filter(Boolean).sort()[0]||hoje();d.u=Date.now();f.forEach(p=>{p.reg=d.id;p.sitio=d.sitio;p.u=Date.now()});S.regs.push(d);const r=rascunho();if(r&&d.desde<=r.ate&&d.desde>=r.de)r.items.push(d.id);S.lastSit=d.sitio;S.draft=novoReg();flush();render();$('#main').scrollTop=0;toast('Registo guardado'+(r?.items.includes(d.id)?' e posto no relatório n.º '+r.num:''))}
+function detalheFoto(id){const p=foto(id);if(!p)return;abre('Fotografia',`<img src="${p.th}" id="fg" alt="" style="width:100%;max-height:56vh;object-fit:contain;background:#e6eaf1;border-radius:8px"><div class="g2"><label class="f">Data e hora<span>${FONTE[p.src]}</span><input type="datetime-local" id="fts" data-c="fts" data-id="${id}" value="${p.ts}"></label><label class="f">Sítio<span>Sai no carimbo da fotografia</span><select id="fsi" data-c="fsi" data-id="${id}"><option value="">Por indicar</option>${[...new Set([...W().sitios,p.sitio].filter(Boolean))].map(s=>`<option ${p.sitio===s?'selected':''}>${esc(s)}</option>`).join('')}</select></label></div><label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="faz" data-c="faz" data-id="${id}" ${p.frame==='azul'?'checked':''}><span>Esta situação já está resolvida (moldura azul no relatório)</span></label>`,`<button class="btn d" data-a="delFoto" data-id="${id}" data-arm="Confirmar: apagar">Apagar</button>${p.reg?`<button class="btn" data-a="reg" data-id="${p.reg}">Ver registo</button>`:`<button class="btn" data-a="regDe" data-id="${id}">Criar registo</button>`}<button class="btn" data-a="fotoFich" data-id="${id}">Guardar imagem</button><button class="btn p" data-a="marcar" data-id="${id}">Marcar e escrever</button>`);fotoFinal(p,1200).then(f=>{const e=$('#fg');if(e)e.src=f.src}).catch(()=>{})}
+/* ---------- relatório ---------- */
+const PASSOS=['Visita','Lista de verificação','Riscos especiais','Registos','Anomalias','Conferir e assinar'];
+function listaRel(){const l=S.reps.filter(r=>r.w===S.cur).sort((a,b)=>b.num-a.num),d=rascunho(),n=(ultimo()?.num||0)+1;return `<div class="head"><div><h1>Relatórios de visita</h1><p>Modelo M.CR.035. Cada relatório novo parte do anterior e traz as anomalias que continuam em aberto.</p></div>${d?'':`<button class="btn p big" data-a="gerar">${ic('relatorio')}Gerar o n.º ${n}</button>`}</div>${l.length?`<div>${l.map(r=>`<div class="prop"><p><b>N.º ${r.num}, ${periodo(r.de,r.ate)}</b><br><span class="mut">${pl(itens(r).length,'anomalia','anomalias')}. ${r.sig?'Assinado em '+mm(r.sigTs)+' às '+r.sigTs.slice(11,16):'Por conferir e assinar'}</span></p><div class="row"><button class="btn s ${r.sig?'':'p'}" data-a="abrirRel" data-id="${r.id}">${r.sig?'Abrir':'Continuar'}</button></div></div>`).join('')}</div>`:`<div class="empty"><b>Ainda não há relatórios nesta ferramenta</b><span>O último conhecido é o n.º ${W().base?.num||0}. O próximo já traz os textos, as listas e as anomalias em aberto.</span></div>`}`}
+function dlgGerar(){const a=segunda(),g=U.g={de:a,ate:hoje(),regs:new Set(),fotos:new Set()};pre(g);corpoGerar()}
+function pre(g){g.regs=new Set(regW().filter(r=>aberta(r)||(r.ts&&r.desde>=g.de&&r.desde<=g.ate)||(r.res&&!r.saiu)).map(r=>r.id));g.fotos=new Set(livres(g).map(p=>p.id))}
+const livres=g=>fotosW().filter(p=>!p.reg&&p.ts&&p.ts.slice(0,10)>=g.de&&p.ts.slice(0,10)<=g.ate);
+function corpoGerar(){const g=U.g,n=(ultimo()?.num||0)+1,R=regW().filter(r=>aberta(r)||r.res&&!r.saiu||r.desde>=g.de&&r.desde<=g.ate),L=livres(g),li=(r)=>{const p=foto(r.ph[0]);return `<div class="pc ${g.regs.has(r.id)?'on':''}"><button data-a="gReg" data-id="${r.id}" aria-pressed="${g.regs.has(r.id)}" aria-label="${esc(r.risco)}">${p?`<img src="${p.th}" alt="">`:''}</button><span class="ck">${g.regs.has(r.id)?'✓':''}</span>${r.ph.length>1?`<span class="mk">${r.ph.length} fotos</span>`:''}<div class="cap"><b>${esc(r.risco||'Sem risco')}</b>${tags(r)} ${r.ts&&r.desde>=g.de?'novo':'em aberto'}</div></div>`};
+  const t=dlg.scrollTop;abre('Gerar relatório n.º '+n,`<div class="g2"><label class="f">Primeiro dia da visita<input type="date" id="gde" data-c="gde" value="${g.de}"></label><label class="f">Último dia da visita<input type="date" id="gate" data-c="gate" value="${g.ate}"></label></div>
+  <div class="sit"><h2>Registos</h2><span class="mut">${g.regs.size} de ${R.length}</span></div>${R.length?`<div class="ph">${R.map(li).join('')}</div>`:'<p class="mut">Não há registos nestas datas.</p>'}
+  <div class="sit"><h2>Fotografias da galeria ainda sem registo</h2><span class="mut">${g.fotos.size} de ${L.length}</span></div>${L.length?`<p class="mut">Cada uma entra como uma anomalia para completares.</p><div class="ph">${L.map(p=>pc(p,1,g.fotos.has(p.id),'gFoto')).join('')}</div>`:'<p class="mut">Nenhuma nestas datas.</p>'}`,`<button class="btn" data-a="fecha">Cancelar</button><button class="btn p" data-a="criarRel">Gerar com ${pl(g.regs.size+g.fotos.size,'anomalia','anomalias')}</button>`);dlg.scrollTop=t}
+function regDeFotos(ids){const f=ids.map(foto).filter(Boolean),r=novoReg();r.ph=f.map(p=>p.id);r.sitio=f.find(p=>p.sitio)?.sitio||'';r.ts=agora();r.desde=f.map(p=>p.ts.slice(0,10)).filter(Boolean).sort()[0]||hoje();r.u=Date.now();f.forEach(p=>{const o=S.regs.find(x=>x.id===p.reg);if(o)o.ph=o.ph.filter(i=>i!==p.id);p.reg=r.id});S.regs.push(r);return r}
+function criarRel(){const g=U.g,w=W(),a=ultimo()||w.base,b=w.base,n=(a.num||0)+1,t=clone(a.tx||b.tx);
+  const r={id:uid(),w:w.id,num:n,de:g.de>g.ate?g.ate:g.de,ate:g.ate,hd:{nome:w.nome,dono:w.dono,empreit:w.empreit},resp:b.resp,acomp:[...b.acomp],conh:[...b.conh],emp:clone(a.emp||b.emp).map(e=>({n:e.n,q:'',ant:e.q})),eq:[...b.eq],ck:clone(a.ck||b.ck),rk:clone(a.rk||b.rk),tx:t,ass:{...b.ass},items:[...g.regs],atraso:false,ok:{},s11a:t.s11,sig:'',sigTs:'',u:Date.now()};
+  for(const id of g.fotos)r.items.push(regDeFotos([id]).id);S.reps.push(r);U.rep=r.id;U.step=0;U.v='relatorio';flush();fecha();render();$('#main').scrollTop=0;toast('Relatório n.º '+n+' montado. Confere os seis passos e assina.')}
+function analise(r){const it=itens(r),E=[],A=[];it.forEach((e,i)=>{const f=[];if(!e.tipos.length&&!e.res)f.push('o tipo');if(!e.ev.trim()&&!e.med.trim())f.push('a descrição');if(!e.risco.trim())f.push('o risco');if(!e.prazo&&!(e.tipos.join()==='BP'))f.push('o prazo');if(f.length)E.push({t:`Anomalia ${i+1}: falta ${f.join(', ').replace(/, ([^,]*)$/,' e $1')}.`,b:'Completar',a:'reg',id:e.id})});
+  const at=it.map((e,i)=>atrasado(e)?i+1:0).filter(Boolean),ns=it.map((e,i)=>e.sitio?0:i+1).filter(Boolean),q=r.emp.filter(e=>e.n&&e.q==='').length,has=(k,v)=>(r.ck[k]||[]).includes(v);
+  if(at.length)A.push({t:`${pl(at.length,'anomalia está','anomalias estão')} fora do prazo: n.º ${at.join(', ')}. ${r.atraso?'O relatório vai dizer desde quando estão em aberto.':'O relatório ainda não o diz.'}`,b:r.atraso?'Deixar de mostrar':'Mostrar no relatório',a:'atraso'});
+  if(ns.length)A.push({t:`Sem sítio indicado: n.º ${ns.join(', ')}. Com o sítio, o relatório sai separado por zonas.`,b:'Indicar sítios',a:'passo',v:4});
+  if(q)A.push({t:`Mão de obra em branco em ${pl(q,'empresa','empresas')}.`,b:'Preencher',a:'passo',v:0});
+  if(r.tx.s11.trim()===(r.s11a||'').trim())A.push({t:'Os trabalhos em curso são os mesmos do relatório anterior.',b:'Rever',a:'passo',v:3});
+  const cm=['s10','s11','s12','s14','s15','s16'].reduce((n,k)=>n+(r.tx[k].match(/\[completar\]/g)||[]).length,0);if(cm)A.push({t:`Há ${pl(cm,'frase incompleta','frases incompletas')} nos textos, assinaladas com [completar].`,b:'Ver textos',a:'passo',v:3});
+  const m=new Map();it.filter(e=>aberta(e)&&e.tipos.includes('AN')).forEach(e=>{const k=riscoDe(e.risco+' '+e.ev);if(k)m.set(k,(m.get(k)||0)+1)});
+  for(const [k,n] of m){const c=k[3][0];if(CKN[c]&&!has(c,'M')&&k[0]!=='corte')A.push({t:`${c.replace(/[a-z]$/,'')} ${CKN[c]} está ${(r.ck[c]||[]).join(' e ')||'em branco'}, mas há ${pl(n,'anomalia em aberto','anomalias em aberto')} neste tema.`,b:'Pôr M',a:'porM',v:c});if(k[4]&&['N/A','',undefined].includes(r.rk['12.'+k[4]]?.v))A.push({t:`Risco especial 12.${k[4]} ${RK[k[4]-1]} está N/A, mas há anomalias deste tipo.`,b:'Rever',a:'passo',v:2})}
+  if(has('11.1','N/A')&&/acidente/i.test(r.tx.s15))A.push({t:'11.1 Acidentes recentes está N/A, mas o ponto 1.5 descreve um acidente.',b:'Rever',a:'passo',v:1});
+  if(has('7.6','N/A')&&it.some(e=>/abertura/i.test(e.ev)))A.push({t:'7.6 Aberturas em pavimentos está N/A, mas há uma anomalia com abertura.',b:'Rever',a:'passo',v:1});
+  const fo=fotosW().filter(p=>p.ts&&p.ts.slice(0,10)>=r.de&&p.ts.slice(0,10)<=r.ate&&!it.some(e=>e.ph.includes(p.id)));if(fo.length)A.push({t:`${pl(fo.length,'fotografia destas datas ficou','fotografias destas datas ficaram')} fora do relatório.`,b:'Escolher',a:'juntar'});
+  const hf=it.flatMap(e=>e.ph.map(foto)).filter(p=>p&&p.src==='ficheiro').length;if(hf)A.push({t:`${pl(hf,'fotografia usa','fotografias usam')} a hora do ficheiro, que pode não ser a da captura.`,b:'Ver anomalias',a:'passo',v:4});
+  const fp=[0,1,2,3].filter(i=>!r.ok[i]);if(fp.length)A.push({t:`Vindo do relatório anterior e ainda por conferir: ${fp.map(i=>PASSOS[i].toLowerCase()).join(', ')}.`,b:'Conferir',a:'passo',v:fp[0]});
+  return{E,A}}
+const verRel=r=>{if(r.sig)return `<div class="head"><div><h1>Relatório n.º ${r.num}</h1><p>${periodo(r.de,r.ate)}. Assinado por ${esc(r.ass.coord)} em ${mm(r.sigTs)} às ${r.sigTs.slice(11,16)}. Está fechado.</p></div><div class="row"><button class="btn" data-a="listaRel">Todos os relatórios</button><button class="btn" data-a="reabrir" data-arm="Confirmar: retira a assinatura">Reabrir</button>${podePartilhar()?'<button class="btn" data-a="partilhar">Partilhar</button>':''}<button class="btn p" data-a="pdf">Guardar PDF</button></div></div><div class="pages" id="pgs"><p>A montar as páginas…</p></div>`;
+  const s=U.step;return `<div class="head"><div><h1>Relatório n.º ${r.num}</h1><p>${periodo(r.de,r.ate)}, ${esc(W().curto||W().nome)}. Rascunho.</p></div><div class="row"><button class="btn" data-a="listaRel">Todos os relatórios</button><button class="btn link d" data-a="delRel" data-arm="Confirmar: apagar rascunho">Apagar rascunho</button></div></div>
+  <div class="steps" role="tablist">${PASSOS.map((p,i)=>`<button data-a="passo" data-v="${i}" ${s===i?'aria-current="step"':''}>${i<4&&r.ok[i]?'<i>✓</i>':''}${p}</button>`).join('')}</div>${PASSO[s](r)}`};
+const seguinte=(r,i)=>`<div class="row" style="justify-content:flex-end"><button class="btn p" data-a="conferido" data-v="${i}">${i<4?'Está conferido, seguinte':'Seguinte'}</button></div>`;
+const seg=(a,k,o,v)=>`<div class="sg" role="group">${o.map(x=>`<button class="v${x.replace('/','')}" data-a="${a}" data-k="${k}" data-v="${x}" aria-pressed="${v.includes(x)}">${x}</button>`).join('')}</div>`;
+const PASSO=[
+ r=>`<div class="panel g"><h2>Visita</h2><div class="g3"><label class="f">N.º<input type="number" id="rn" data-f="r.num" value="${r.num}" min="1"></label><label class="f">Primeiro dia<input type="date" id="rde" data-f="r.de" value="${r.de}"></label><label class="f">Último dia<input type="date" id="rat" data-f="r.ate" value="${r.ate}"></label></div><div class="g2"><label class="f">Responsável pela visita<input type="text" id="rrs" data-f="r.resp" value="${esc(r.resp)}"></label><label class="f">Acompanhado por<textarea id="rac" rows="2" data-l="r.acomp">${esc(r.acomp.join('\n'))}</textarea></label></div></div>
+  <div class="panel g"><div class="row"><h2 style="flex:1">Empresas e mão de obra</h2><button class="btn s" data-a="empZero">Pôr 0 nas que estão em branco</button><button class="btn s" data-a="empAdd">Adicionar empresa</button></div><p class="mut">A cinzento está o número do relatório anterior.</p><div class="emp">${r.emp.map((e,i)=>`<div><input type="text" id="en${i}" data-f="r.emp.${i}.n" value="${esc(e.n)}" aria-label="Empresa"><input type="number" inputmode="numeric" min="0" id="eq${i}" data-f="r.emp.${i}.q" value="${esc(e.q)}" placeholder="${esc(e.ant||'')}" aria-label="Trabalhadores de ${esc(e.n)}"><button class="x" data-a="empDel" data-v="${i}" aria-label="Retirar ${esc(e.n)}">×</button></div>`).join('')}</div></div>
+  <div class="panel g"><h2>Equipamentos em obra</h2><textarea id="req" rows="6" data-l="r.eq" aria-label="Equipamentos, um por linha">${esc(r.eq.join('\n'))}</textarea></div>${seguinte(r,0)}`,
+ r=>{const g=l=>`<div>${l.map(e=>isHead(e)?`<h3>${e[0]} ${esc(e[1])}</h3>`:e[2]===0?`<div class="cr"><b>${e[0]} ${esc(e[1])}</b></div>`:`<div class="cr ${e[2]?'sub':''}"><span>${e[2]?'':e[0].replace('b','')+' '}${esc(e[1])}</span>${seg('ck',e[0],['N/A','M','S','B'],r.ck[e[0]]||[])}</div>`).join('')}</div>`;return `<div class="panel g"><p class="mut">N/A não aplicável. M más condições. S satisfatórias. B boas condições. Um ponto pode ter duas marcas.</p><div class="cl">${g(CK[0])}${g([...CK[1],...CK3[0],...CK3[1]])}</div></div>${seguinte(r,1)}`},
+ r=>`<div class="panel g"><h2>12 Trabalhos com riscos especiais (DL 273/2003)</h2><p class="mut">B risco baixo. M risco médio. A risco alto.</p><div>${RK.map((n,i)=>{const k='12.'+(i+1),v=r.rk[k]||(r.rk[k]={v:'N/A',c:'',a:''}),on=v.v!=='N/A';return `<div class="cr"><b>${k} ${n}</b>${seg('rk',k,['N/A','B','M','A'],[v.v])}</div>${on?`<div class="g2" style="padding:8px 0 14px"><input type="text" id="kc${i}" data-f="r.rk.${k.replace('.','·')}.c" value="${esc(v.c)}" placeholder="Comentário" aria-label="Comentário ${k}"><input type="text" id="ka${i}" data-f="r.rk.${k.replace('.','·')}.a" value="${esc(v.a)}" placeholder="Ação" aria-label="Ação ${k}"></div>`:''}`}).join('')}</div></div>${seguinte(r,2)}`,
+ r=>`<div class="panel g"><p class="mut">Começa a linha com <b>!</b> para laranja, <b>*</b> para negrito, <b>#</b> para título, <b>-</b> para ponto, <b>_</b> para itálico, sempre seguido de espaço.</p>${[['s10','1.0 Documentação',4],['s11','1.1 Visita: trabalhos em curso, um por linha',5],['s12','1.2 Ações preventivas e oportunidades de melhoria a realizar pelo empreiteiro',8],['s13','1.3 Procedimentos e planos de sinalização apresentados e validados, um por linha',6],['s13b',"1.3 PTRE'S a enviar, um por linha",6],['s14','1.4 Regras relativamente ao estaleiro',10],['s15','1.5 Análise a relatórios de acidentes de trabalho',6],['s16','1.6 Não Conformidades',8]].map(([k,t,n])=>`<label class="f">${t}<textarea id="t${k}" rows="${n}" data-f="r.tx.${k}">${esc(r.tx[k])}</textarea></label>`).join('')}</div>${seguinte(r,3)}`,
+ r=>{const it=itens(r);let s=null;return `<div class="panel g"><div class="row"><h2 style="flex:1">${pl(it.length,'anomalia','anomalias')} no relatório</h2><button class="btn p" data-a="juntar">${ic('galeria')}Escolher da galeria</button></div><div>${it.map((e,i)=>{const p=foto(e.ph[0]),h=(e.sitio||'')!==s?`<div class="sit" style="margin-top:18px"><h2>${esc(e.sitio||'Sem sítio indicado')}</h2></div>`:'';s=e.sitio||'';return h+`<div class="it"><span class="n">${i+1}</span>${p?`<img src="${p.th}" alt="">`:'<span></span>'}<div><b>${esc(e.risco||'Risco por indicar')}</b> ${tags(e)}<p class="mut sm">${esc([e.ev,e.med].filter(Boolean).join(' ')||'Falta a descrição')}</p>${atrasado(e)?`<span class="late sm">Prazo terminou em ${mm(limite(e))}</span>`:''}</div><div class="row"><select id="is${e.id}" data-c="isit" data-id="${e.id}" aria-label="Sítio da anomalia ${i+1}" style="width:auto;max-width:170px"><option value="">Sítio…</option>${[...new Set([...W().sitios,e.sitio].filter(Boolean))].map(x=>`<option ${e.sitio===x?'selected':''}>${esc(x)}</option>`).join('')}</select><button class="btn s" data-a="resolve" data-id="${e.id}" aria-pressed="${e.res}">Resolvida</button><button class="btn s" data-a="reg" data-id="${e.id}">Editar</button><button class="x" data-a="itDel" data-id="${e.id}" aria-label="Retirar do relatório" title="Retirar do relatório">×</button></div></div>`}).join('')||'<div class="empty"><b>Sem anomalias</b><span>Escolhe fotografias da galeria ou regista no local.</span></div>'}</div></div>${seguinte(r,4)}`},
+ r=>{const {E,A}=analise(r);return `<div class="panel g"><h2>${E.length?'Falta completar antes de assinar':'Pronto a assinar'}</h2><div>${E.map(p=>prop(p,1)).join('')}${A.map(p=>prop(p)).join('')||(E.length?'':'<p class="mut">Não encontrei nada em falta.</p>')}</div>${A.length?'<p class="mut sm">Os pontos a preto são avisos. Não impedem a assinatura.</p>':''}</div>
+  <div class="panel g"><h2>Assinatura de ${esc(r.ass.coord)}</h2><canvas class="sigbox" id="sig" aria-label="Assina aqui com o dedo ou o rato"></canvas><div class="row"><button class="btn s" data-a="sigLimpa">Limpar</button><span class="mut sm" style="flex:1">Fica com a data e a hora. É a imagem da assinatura, como no relatório atual, não uma assinatura digital qualificada.</span><button class="btn p" data-a="assinar" ${E.length?'disabled':''}>Assinar e fechar o n.º ${r.num}</button></div></div>
+  <div class="row"><h2 style="flex:1">Como vai sair</h2><button class="btn" data-a="pdf">Guardar rascunho em PDF</button></div><div class="pages" id="pgs"><p>A montar as páginas…</p></div>`}
+];
+const prop=(p,e)=>`<div class="prop ${e?'err':''}"><p>${esc(p.t)}</p><button class="btn s" data-a="${p.a}" ${p.v!==undefined?`data-v="${esc(p.v)}"`:''} ${p.id?`data-id="${p.id}"`:''}>${p.b}</button></div>`;
+let ger=0;async function depoisRel(){const r=S.reps.find(x=>x.id===U.rep);if(!r||!$('#pgs'))return;const g=++ger;
+  const c=$('#sig');if(c){const d=devicePixelRatio||1;c.width=c.clientWidth*d;c.height=c.clientHeight*d;const x=c.getContext('2d');x.scale(d,d);x.lineWidth=2.4;x.lineCap=x.lineJoin='round';x.strokeStyle='#10235c';let on=0,l;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};U.ink=0;c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}on=1;l=pt(e)};c.onpointermove=e=>{if(!on)return;const q=pt(e);x.beginPath();x.moveTo(...l);x.lineTo(...q);x.stroke();U.ink+=Math.hypot(q[0]-l[0],q[1]-l[1]);l=q};c.onpointerup=c.onpointercancel=()=>on=0}
+  try{const P=await montar(r);if(g!==ger||!$('#pgs'))return;$('#pgs').innerHTML=P.map((o,i)=>svgPag(o,i+1,P.length)).join('')}catch(e){if($('#pgs'))$('#pgs').innerHTML=`<p>${esc(e.message)}</p>`}}
+const nomePDF=r=>`${r.num}_RAS_${r.ate.replace(/-/g,'')}${r.sig?'':'_rascunho'}.pdf`;
+async function pdfBlob(r){toast('A preparar o PDF…');return fazerPDF(await montar(r),'Relatório de Visita de Segurança n.º '+r.num)}
+function sigPNG(){const c=$('#sig'),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=0,f=0;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>10){a=Math.min(a,i);e=Math.max(e,i);b=Math.min(b,j);f=Math.max(f,j)}
+  const w=e-a+1,h=f-b+1,o=document.createElement('canvas'),R=84/27;o.width=Math.max(w,h*R)+8;o.height=o.width/R;const s=Math.min(1,(o.height-6)/h);o.getContext('2d').drawImage(c,a,b,w,h,4,(o.height-h*s)/2,w*s,h*s);return o.toDataURL('image/png')}
+/* ---------- cópia de segurança ---------- */
+async function copia(){const img={};for(const p of S.photos){const d=await kv('get','img:'+p.id);if(d)img[p.id]=d}for(const d of S.docs){const x=await kv('get','doc:'+d.id);if(x)img['doc:'+d.id]=x}
+  return new Blob([JSON.stringify({app:'seguranca-ativa',v:1,ts:agora(),works:S.works,photos:S.photos,regs:S.regs,reps:S.reps,docs:S.docs,sugs:S.sugs,img})],{type:'application/json'})}
+async function importar(o){if(o?.app!=='seguranca-ativa'||!Array.isArray(o.works))throw new Error('Este ficheiro não é uma cópia da Segurança Ativa.');let n=0;
+  for(const [k,v] of Object.entries(o.img||{}))if(/^data:[\w.+/-]+;base64,/.test(v))await kv('put',k.startsWith('doc:')?k:'img:'+k,v);
+  for(const c of['works','photos','regs','reps','docs','sugs'])for(const x of o[c]||[]){if(!x||typeof x.id!=='string'||!/^[\w-]+$/.test(x.id))continue;if(c==='photos'&&!/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(x.th||''))continue;const i=S[c].findIndex(y=>y.id===x.id);if(i<0){S[c].push(x);n++}else if((x.u||0)>(S[c][i].u||0)){S[c][i]=x;n++}}
+  if(!W())S.cur=o.works[0]?.id||S.works[0]?.id||'';imgCache.clear();flat.clear();await flush();return n}
+function novaObra(){const id=uid(),ck={},rk={};RK.forEach((_,i)=>rk['12.'+(i+1)]={v:'N/A',c:'',a:''});const m=W()?.base;S.works.push({id,curto:'Nova obra',nome:'',dono:'',empreit:'',sitios:['Estaleiro','Acessos'],imgs:clone(W()?.imgs||{}),u:Date.now(),base:{num:0,resp:m?.resp||'',acomp:[],conh:[],emp:[],eq:[],ck,rk,tx:{s10:'',s11:'',s12:'',s13:'',s13b:'',s14:m?.tx.s14||'',s15:'',s16:''},ass:{coord:m?.ass.coord||'',fisc:'',dir:'',tec:''}}});S.cur=id;S.draft=null;U.rep='';flush();vai('obra');toast(m?'Obra criada, com as regras de estaleiro da anterior.':'Obra criada. Preenche a identificação e os sítios.')}
+/* ---------- ações ---------- */
+const relA=()=>S.reps.find(x=>x.id===U.rep),toca=r=>{r.u=Date.now();save()};let paraK='draft';
+const A={
+ vai:d=>vai(d.v),fecha,ss:d=>{U.ss=d.v;render()},tema:d=>{U.tema=+d.v;render()},kt:d=>{U.kt=d.v;render()},
+ importar:()=>$('#fImp').click(),novaObra,
+ cam:d=>{paraK=d.k||'draft';flush();$('#fCam').click()},gal:d=>{paraK=d.k||'draft';$('#fGal').click()},gal2:()=>{paraK='galeria';$('#fGal').click()},
+ dsit:d=>{S.draft.sitio=S.draft.sitio===d.v?'':d.v;S.lastSit=S.draft.sitio;S.draft.ph.map(foto).forEach(p=>{if(p){p.sitio=S.draft.sitio;p.u=Date.now()}});save();render()},
+ novoSitio:()=>abre('Outro sítio','<label class="f">Nome do sítio<input type="text" id="ns" placeholder="Ex.: Piso -02, rampa norte"></label>','<button class="btn" data-a="fecha">Cancelar</button><button class="btn p" data-a="novoSitioOk">Adicionar</button>'),
+ novoSitioOk:()=>{const v=$('#ns').value.trim();if(!v)return;const w=W();if(!w.sitios.includes(v))w.sitios.push(v);w.u=Date.now();if(S.draft)S.draft.sitio=v;S.lastSit=v;fecha()},
+ dsem:()=>{S.draft.ev=' ';render();S.draft.ev='';$('#draft-ev')?.focus()},dsave:guardaDraft,
+ dfotos:()=>{S.draft.ph.map(foto).forEach(p=>p&&(p.sitio=S.draft.sitio));const n=S.draft.ph.length;S.draft=novoReg();flush();render();toast(pl(n,'fotografia guardada','fotografias guardadas')+' na galeria')},
+ dlimpa:()=>{for(const id of S.draft.ph){S.photos=S.photos.filter(p=>p.id!==id);kv('del','img:'+id)}S.draft=novoReg();flush();render()},
+ tipo:d=>{const r=alvo(d.k),t=d.v;if(t==='R')r.res=!r.res;else{r.tipos=r.tipos.includes(t)?r.tipos.filter(x=>x!==t):[...r.tipos,t].sort((a,b)=>'ANOPBP'.indexOf(a)-'ANOPBP'.indexOf(b));if(!r.prazo||r.auto){r.prazo=r.tipos.includes('AN')?'imediato':r.tipos.includes('OP')?'3 dias':'';r.auto=true}}toca(r);reform(d.k)},
+ risco:d=>{const r=alvo(d.k);r.risco=RISCOS.find(x=>x[0]===d.v)[1];toca(r);reform(d.k)},
+ marcar:d=>{const re=U.reg;editar(d.id,re?()=>abreReg(re):null)},foto:d=>detalheFoto(d.id),reg:d=>abreReg(d.id),
+ tiraFoto:d=>{const k=U.reg?'reg':'draft',r=alvo(k);r.ph=r.ph.filter(i=>i!==d.id);const p=foto(d.id);if(p){p.reg='';p.u=Date.now()}toca(r);k==='reg'?abreReg(U.reg):render()},
+ delReg:()=>{const id=U.reg;S.photos.forEach(p=>{if(p.reg===id)p.reg=''});S.regs=S.regs.filter(r=>r.id!==id);S.reps.forEach(r=>{if(!r.sig)r.items=r.items.filter(i=>i!==id)});fecha();toast('Registo apagado. As fotografias ficam na galeria.')},
+ regDe:d=>{const r=regDeFotos([d.id]);flush();abreReg(r.id)},
+ delFoto:d=>{apagaFotos([d.id]);fecha()},fotoFich:async d=>{const p=foto(d.id),f=await fotoFinal(p,1800);entrega(await(b64(f.src)),`foto_${(p.ts||'').replace(/\D/g,'')||p.id}.jpg`)},
+ selm:()=>{U.selMode=!U.selMode;U.sel.clear();render()},sel:d=>{U.sel.has(d.id)?U.sel.delete(d.id):U.sel.add(d.id);const t=$('#main').scrollTop;render();$('#main').scrollTop=t},
+ selReg:()=>{const r=regDeFotos([...U.sel]);U.sel.clear();U.selMode=false;flush();abreReg(r.id)},selDel:()=>{apagaFotos([...U.sel]);U.sel.clear();render()},
+ selRel:()=>{const r=rascunho();if(!r){U.pend=[...U.sel];dlgGerar();U.pend.forEach(i=>{const p=foto(i);p.reg?U.g.regs.add(p.reg):U.g.fotos.add(i)});corpoGerar();return}juntaFotos(r,[...U.sel]);U.sel.clear();U.selMode=false;U.rep=r.id;U.step=4;vai('relatorio')},
+ gerar:()=>{if(rascunho())return A.continuar();dlgGerar()},continuar:()=>{U.rep=rascunho().id;vai('relatorio')},
+ gReg:d=>{const s=U.g.regs;s.has(d.id)?s.delete(d.id):s.add(d.id);corpoGerar()},gFoto:d=>{const s=U.g?.fotos||U.j;s.has(d.id)?s.delete(d.id):s.add(d.id);U.g?corpoGerar():corpoJuntar()},criarRel,
+ abrirRel:d=>{U.rep=d.id;U.step=0;vai('relatorio')},listaRel:()=>{U.rep='';render()},delRel:()=>{S.reps=S.reps.filter(r=>r.id!==U.rep);U.rep='';flush();render();toast('Rascunho apagado. Os registos e as fotografias mantêm-se.')},
+ passo:d=>{U.step=+d.v;render();$('#main').scrollTop=0},conferido:d=>{const r=relA(),i=+d.v;if(i<4)r.ok[i]=true;toca(r);U.step=i+1;render();$('#main').scrollTop=0},
+ ck:(d,b)=>{const r=relA();let v=r.ck[d.k]||[];v=v.includes(d.v)?v.filter(x=>x!==d.v):d.v==='N/A'?['N/A']:[...v.filter(x=>x!=='N/A'),d.v].slice(-2);r.ck[d.k]=v;toca(r);$$('button',b.parentNode).forEach(x=>x.setAttribute('aria-pressed',v.includes(x.dataset.v)))},
+ rk:d=>{const r=relA();r.rk[d.k].v=d.v;toca(r);const t=$('#main').scrollTop;render();$('#main').scrollTop=t},
+ empAdd:()=>{const r=relA();r.emp.push({n:'',q:''});toca(r);render();$('#en'+(r.emp.length-1)).focus()},empDel:d=>{const r=relA();r.emp.splice(+d.v,1);toca(r);render()},empZero:()=>{const r=relA();r.emp.forEach(e=>{if(e.q==='')e.q='0'});toca(r);render()},
+ resolve:d=>{const e=S.regs.find(x=>x.id===d.id);e.res=!e.res;toca(e);manter()},itDel:d=>{const r=relA();r.items=r.items.filter(i=>i!==d.id);toca(r);manter();toast('Retirada deste relatório. O registo continua em aberto.')},
+ atraso:()=>{const r=relA();r.atraso=!r.atraso;toca(r);manter()},porM:d=>{const r=relA();r.ck[d.v]=[...(r.ck[d.v]||[]).filter(x=>x!=='N/A'&&x!=='B'),'M'].slice(-2).sort();toca(r);manter()},
+ juntar:()=>{U.g=null;U.j=new Set();corpoJuntar()},juntarOk:()=>{const r=relA();juntaFotos(r,[...U.j]);U.step=4;fecha()},
+ sigLimpa:()=>{const c=$('#sig');c.getContext('2d').clearRect(0,0,c.width,c.height);U.ink=0},
+ assinar:()=>{const r=relA();if(analise(r).E.length)return;if((U.ink||0)<40)return toast('Assina primeiro na caixa branca.',1);r.sig=sigPNG();r.sigTs=agora();const it=itens(r);r.fz=it.map(e=>({...clone(e),fz:Object.fromEntries(e.ph.map(foto).filter(Boolean).map(p=>[p.id,{...clone(p),th:p.th}]))}));it.forEach(e=>{e.saiu=r.num;if(e.res)e.fechado=r.num;e.u=Date.now()});toca(r);flush();render();$('#main').scrollTop=0;toast('Relatório n.º '+r.num+' assinado e fechado.')},
+ reabrir:()=>{if(rascunho())return toast('Já há outro relatório em rascunho. Fecha ou apaga esse primeiro.',1);const r=relA();r.fz.forEach(f=>{const e=S.regs.find(x=>x.id===f.id);if(e)delete e.saiu});r.sig='';r.sigTs='';r.fz=null;U.step=5;toca(r);render()},
+ pdf:async()=>{const r=relA();try{await entrega(await pdfBlob(r),nomePDF(r))}catch(e){toast(e.message,1)}},partilhar:async()=>{const r=relA();try{const f=new File([await pdfBlob(r)],nomePDF(r),{type:'application/pdf'});await navigator.share({files:[f],title:f.name})}catch(e){if(e.name!=='AbortError')toast('Não foi possível partilhar. Usa Guardar PDF.',1)}},
+ usar:d=>{const x=REGRAS[+d.i],r=S.draft??=novoReg();r.base=x[4];r.med=(r.med?r.med+'\n':'')+x[1]+': '+x[2]+'. '+x[3];if(!r.risco){const k=[null,'altura','terras','maquinas','epi','ruido',null,'fogo'][x[0]];if(k)r.risco=RISCOS.find(q=>q[0]===k)[1]}save();vai('captura');toast('Regra posta no registo em curso')},
+ addDoc:()=>$('#fDoc').click(),verDoc:async d=>{const x=S.docs.find(q=>q.id===d.id);entrega(await b64(await kv('get','doc:'+x.id)),x.nome)},delDoc:d=>{S.docs=S.docs.filter(x=>x.id!==d.id);kv('del','doc:'+d.id);flush();render()},
+ sgAdd:()=>{const s=S.sug;if(!s.txt.trim())return toast('Escreve primeiro a sugestão.',1);S.sugs.push({id:uid(),tipo:s.tipo,onde:s.onde,txt:s.txt.trim(),ts:agora(),env:false,u:Date.now()});s.txt='';flush();render();toast('Sugestão guardada')},sgDel:d=>{S.sugs=S.sugs.filter(x=>x.id!==d.id);flush();render()},
+ sgCopia:async()=>{const l=S.sugs.filter(x=>!x.env),t=sgTxt(l.length?l:S.sugs);try{await navigator.clipboard.writeText(t);(l.length?l:S.sugs).forEach(x=>x.env=true);flush();render();toast('Copiado. Cola no email ou no WhatsApp.')}catch(e){abre('Copiar sugestões',`<textarea rows="12" id="sgc">${esc(t)}</textarea>`);$('#sgc').select()}},
+ sgFich:()=>entrega(new Blob([sgTxt(S.sugs)],{type:'text/plain'}),'Sugestoes_Seguranca_Ativa.txt'),
+ backup:async()=>{toast('A preparar a cópia…');if(await entrega(await copia(),'SegurancaAtiva_copia_'+hoje().replace(/-/g,'')+'.json')){S.backup=hoje();flush();render()}}
+};
+const sgTxt=l=>'SEGURANÇA ATIVA NA OBRA, sugestões\n\n'+l.map((x,i)=>`${i+1}. [${x.tipo}, ${x.onde}] ${x.txt} (${mm(x.ts)})`).join('\n');
+const b64=async s=>{const [h,b]=s.split(','),u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return new Blob([u],{type:h.slice(5).split(';')[0]})};
+const manter=()=>{const t=$('#main').scrollTop;render();$('#main').scrollTop=t};
+const reform=k=>{if(k==='reg'){const t=dlg.scrollTop;abreReg(U.reg);dlg.scrollTop=t}else manter()};
+function apagaFotos(l){const u=new Set(S.reps.filter(r=>r.fz).flatMap(r=>r.fz.flatMap(e=>e.ph))),k=l.filter(i=>!u.has(i));k.forEach(id=>{S.photos=S.photos.filter(p=>p.id!==id);S.regs.forEach(r=>r.ph=r.ph.filter(i=>i!==id));if(S.draft)S.draft.ph=S.draft.ph.filter(i=>i!==id);kv('del','img:'+id)});flush();toast(k.length<l.length?'As fotografias de relatórios assinados não se apagam.':pl(k.length,'fotografia apagada','fotografias apagadas'),k.length<l.length)}
+function juntaFotos(r,ids){for(const id of ids){const p=foto(id);if(!p)continue;const g=p.reg&&S.regs.some(x=>x.id===p.reg)?p.reg:regDeFotos([id]).id;if(!r.items.includes(g))r.items.push(g)}toca(r);flush()}
+function corpoJuntar(){const r=relA(),n=new Set(itens(r).flatMap(e=>e.ph)),l=fotosW().filter(p=>!n.has(p.id)).sort((a,b)=>(b.ts||'').localeCompare(a.ts||'')),t=dlg.scrollTop;abre('Escolher da galeria',l.length?`<p class="mut">Se a fotografia já tem registo, entra o registo completo. Se não tem, fica uma anomalia para completares.</p><div class="ph">${l.map(p=>pc(p,1,U.j.has(p.id),'gFoto')).join('')}</div>`:'<div class="empty"><b>Todas as fotografias da galeria já estão no relatório</b></div>',`<button class="btn" data-a="fecha">Cancelar</button><button class="btn p" data-a="juntarOk" ${U.j.size?'':'disabled'}>Pôr ${pl(U.j.size,'fotografia','fotografias')} no relatório</button>`);dlg.scrollTop=t}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const d=b.dataset;if(d.arm&&!b.classList.contains('arm')){const t=b.textContent;b.classList.add('arm');b.textContent=d.arm;setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent=t}},3500);return}A[d.a]?.(d,b)});
+/* campos ligados aos dados */
+const raiz=k=>k==='U'?U:k==='S'?S:k==='w'?W():k==='r'?relA():alvo(k);
+function poe(path,v){const a=path.split('.').map(x=>x.replace('·','.')),k=a.pop();let o=raiz(a[0]);if(!o)return;const top=o;for(const x of a.slice(1))o=o[x];o[k]=v;if(top!==U&&top!==S)top.u=Date.now();if(k==='prazo')top.auto=false;save()}
+let tq;document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.f){let v=t.type==='checkbox'?t.checked:t.value;if(d.f==='r.num')v=Math.max(1,parseInt(v)||1);if(/^r\.(de|ate)$/.test(d.f)&&!v)return;poe(d.f,v);if(d.f==='U.q'){clearTimeout(tq);tq=setTimeout(()=>{const p=t.selectionStart;render();const n=$('#kq');n.focus();n.setSelectionRange(p,p)},220)}
+   if(/\.sitio$/.test(d.f)){const r=raiz(d.f.split('.')[0]);r.ph.map(foto).forEach(p=>{if(p){p.sitio=v;p.u=Date.now()}})}}
+  else if(d.l)poe(d.l,t.value.split('\n').map(x=>x.trim()).filter(Boolean))});
+document.addEventListener('change',async e=>{const t=e.target,d=t.dataset,c=d.c;if(t.id==='selObra'){if(t.value==='+')return novaObra();S.cur=t.value;S.draft=null;U.rep='';flush();return vai('semana')}
+  if(/\.risco$/.test(d.f||''))return reform(d.f.split('.')[0]);if(!c)return;
+  if(c==='fs'||c==='fk'){U[c]=t.value;render()}
+  else if(c==='frase'&&t.value){const [k,i]=t.value.split(':'),x=RISCOS.find(q=>q[0]===k),f=x[5][+i],r=alvo(d.k);if(!r.risco.trim())r.risco=x[1];r.ev=f[0];r.med=f[1];r.base=f[2];toca(r);reform(d.k)}
+  else if(c==='gde'||c==='gate'){if(!t.value)return;U.g[c.slice(1)]=t.value;pre(U.g);corpoGerar()}
+  else if(c==='isit'){const r=S.regs.find(x=>x.id===d.id);r.sitio=t.value;r.ph.map(foto).forEach(p=>{if(p){p.sitio=t.value;p.u=Date.now()}});toca(r);manter()}
+  else if(c==='fts'||c==='fsi'||c==='faz'){const p=foto(d.id);if(c==='fts'){if(!t.value)return;p.ts=t.value.slice(0,16);p.src='manual'}else if(c==='fsi')p.sitio=t.value;else p.frame=t.checked?'azul':'';toca(p);fotoFinal(p,1200).then(f=>{const g=$('#fg');if(g)g.src=f.src})}});
+async function recebe(inp,cam){const l=[...inp.files];inp.value='';if(!l.length)return;const er=[],k=paraK;let n=0;if(l.length>1)toast('A preparar '+l.length+' fotografias…');for(const f of l){try{const p=await novaFoto(f,cam);n++;if(k==='galeria')p.sitio='';else{const r=k==='draft'?(S.draft??=novoReg()):alvo('reg');if(r){r.ph.push(p.id);p.sitio=r.sitio;if(k==='reg')p.reg=r.id;r.u=Date.now()}}}catch(e){er.push(e.message)}}await flush();k==='reg'&&U.reg?abreReg(U.reg):render();if(er.length)toast(er.join(' '),1);else toast(pl(n,'fotografia guardada','fotografias guardadas'))}
+$('#fCam').onchange=e=>recebe(e.target,1);$('#fGal').onchange=e=>recebe(e.target,0);
+$('#fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('A abrir…');try{const n=await importar(JSON.parse(await f.text()));U.rep='';vai('inicio');toast(n?pl(n,'elemento novo ou atualizado','elementos novos ou atualizados'):'Já estava tudo atualizado.')}catch(x){toast(x instanceof SyntaxError?'O ficheiro não está em condições de ser lido.':x.message,1)}};
+$('#fDoc').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>25e6)return toast('O documento passa os 25 MB.',1);const id=uid(),r=new FileReader();r.onload=async()=>{await kv('put','doc:'+id,r.result);S.docs.push({id,nome:f.name,tam:f.size,ts:agora(),u:Date.now()});flush();render()};r.readAsDataURL(f)};
+/* ---------- arranque ---------- */
+(async()=>{try{S={...VAZIO(),...(await kv('get','S')||{})}}catch(e){}
+  if(!S.works.length&&location.protocol.startsWith('http')){try{const r=await fetch('obra-inicial.json');if(r.ok)await importar(await r.json())}catch(e){}}
+  if(!W()&&S.works[0])S.cur=S.works[0].id;const h=location.hash.slice(1);if(VISTA[h])U.v=h;render();navigator.storage?.persist?.().catch(()=>{})})();
+/* ---------- desenho do relatório: a mesma lista de páginas serve o ecrã (SVG) e o PDF ---------- */
+let MF=null, MS=null;
+async function libPDF(){
+  if(!window.PDFLib) await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('Sem internet. O relatório precisa de rede na primeira vez que é montado neste aparelho.'))};document.head.append(s)});
+  if(!MF){const d=await PDFLib.PDFDocument.create(),F=PDFLib.StandardFonts;MF={r:await d.embedFont(F.Helvetica),b:await d.embedFont(F.HelveticaBold),i:await d.embedFont(F.HelveticaOblique),z:await d.embedFont(F.HelveticaBoldOblique)};
+    const c=new Map(),M={'≥':'>=','≤':'<=','→':'->','−':'-','\u00a0':' ','\t':' ','\u2011':'-'};
+    MS=t=>{let o='';for(const h of String(t??'')){const x=M[h]??h;if(x.length>1||x==='\n'){o+=x;continue}if(!c.has(x)){let k=1;try{MF.r.encodeText(x)}catch(e){k=0}c.set(x,k)}o+=c.get(x)?x:'?'}return o}}
+}
+const PW=595.28,PH=841.89,MX=36,CW=PW-72;
+const tw=(t,f,s)=>MF[f].widthOfTextAtSize(t,s);
+function wrap(t,f,s,w){const L=[];for(const p of MS(t).split('\n')){let l='';for(let q of p.split(/\s+/).filter(Boolean)){while(tw(q,f,s)>w&&q.length>1){let k=q.length;while(k>1&&tw(q.slice(0,k),f,s)>w)k--;if(l){L.push(l);l=''}L.push(q.slice(0,k));q=q.slice(k)}const n=l?l+' '+q:q;if(tw(n,f,s)<=w)l=n;else{L.push(l);l=q}}L.push(l)}return L}
+const mm=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+function periodo(a,b){if(!a||a===b)return mm(b);if(a.slice(0,7)===b.slice(0,7))return a.slice(8,10)+'_'+mm(b);return a.slice(8,10)+'/'+a.slice(5,7)+(a.slice(0,4)!==b.slice(0,4)?'/'+a.slice(0,4):'')+'_'+mm(b)}
+/* fotografias com marcas e carimbo */
+const flat=new Map();
+async function fotoFinal(p,max=1300){
+  const key=p.id+'|'+JSON.stringify(p.marks||[]).length+'|'+(p.u||0)+'|'+p.ts+'|'+p.sitio+'|'+max;
+  if(flat.has(key))return flat.get(key);
+  const im=await loadImg(p.id),s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  drawMarks(x,p.marks||[],c.width,c.height,im);stamp(x,p,c.width,c.height);
+  const r={src:c.toDataURL('image/jpeg',.84),w:c.width,h:c.height};if(flat.size>70)flat.delete(flat.keys().next().value);flat.set(key,r);return r;
+}
+function stamp(x,p,W,H){
+  if(!p.ts)return;const t=mm(p.ts)+' '+p.ts.slice(11,16)+(p.sitio?' · '+p.sitio:''),s=Math.max(13,Math.round(Math.min(W,H)*.042));
+  x.font='600 '+s+'px Arial,Helvetica,sans-serif';const w=x.measureText(t).width,q=s*.45;
+  x.fillStyle='rgba(0,0,0,.68)';x.fillRect(W-w-q*2,H-s-q*1.6,w+q*2,s+q*1.6);x.fillStyle='#fff';x.textBaseline='alphabetic';x.textAlign='left';x.fillText(t,W-w-q,H-q*1.05);
+}
+/* monta as páginas */
+async function montar(r){
+  await libPDF();
+  const w=S.works.find(k=>k.id===r.w),P=[];let g,y,sub=false;
+  const G='#7f7f7f',LG='#c0c0c0',GR='#c6e0b4',OR='#e65c00';
+  const T=(t,x,yy,s,f='r',c='#000',al='l',mw)=>{t=MS(t);if(mw){while(s>5&&tw(t,f,s)>mw)s-=.25}const l=tw(t,f,s);g.push({k:'t',x:al==='c'?x-l/2:al==='r'?x-l:x,y:yy,s,f,c,t,l})};
+  const B=(x,yy,ww,h,fill,st,sw)=>g.push({k:'r',x,y:yy,w:ww,h,fill,st,sw});
+  const L=(a,b,c,d,s=.6,col='#000')=>g.push({k:'l',a,b,c,d,s,col});
+  const I=(src,x,yy,ww,h)=>g.push({k:'i',src,x,y:yy,w:ww,h});
+  const data=periodo(r.de,r.ate);
+  const page=()=>{g=[];P.push(g);
+    T('RELATÓRIO DE VISITA DE SEGURANÇA',250,50,13,'b','#000','c');
+    if(sub){T('- Lista de Anomalias/Recomendações/Relatório Fotográfico -',250,65,10,'b','#000','c');I(LDDN,PW-MX-50,24,49.5,55)}else I(L30,PW-MX-117,34,117,38);
+    y=88;
+    for(const [a,b] of [['Obra:',r.hd.nome],['DONO DA OBRA:',r.hd.dono],['Empreiteiros:',r.hd.empreit]]){
+      const ln=wrap(b,'b',8.8,318),h=ln.length*11+4;T(a,MX,y+11,8.8,'b');B(MX+78,y,326,h,LG);ln.forEach((q,i)=>T(q,MX+82,y+11+i*11,8.8,'b'));
+      if(a==='Obra:'){T('Data:',PW-MX-88,y+11,8.8,'b');B(PW-MX-62,y,62,15,G);T(data,PW-MX-31,y+10.6,8,'b','#fff','c',58)}
+      y+=h+4}
+    L(MX,y+3,PW-MX,y+3,1);y+=14;
+  };
+  const need=h=>{if(y+h>PH-52){page();return true}return false};
+  const box=(x,yy,on)=>{B(x-4.5,yy-7.5,9,9,'#fff','#444',.7);if(on){L(x-2.6,yy-3.2,x-.7,yy-.9,1.1);L(x-.7,yy-.9,x+2.9,yy-6,1.1)}};
+  /* --- página 1 --- */
+  page();
+  const cx=[MX,MX+224,MX+378],cw=[186,146,CW-378];
+  T('Responsável pela Visita:',MX,y+9,8.4,'b');B(MX+100,y-1,114,14,LG);T(r.resp,MX+157,y+9,8.2,'r','#000','c',110);
+  T('C/ Conhecimento',cx[1]+cw[1]/2,y+9,8.4,'b','#000','c');T('C/ Conhecimento',cx[2]+cw[2]/2,y+9,8.4,'b','#000','c');y+=18;
+  const nl=Math.max(6,r.acomp.length,Math.ceil(r.conh.length/2));T('Acompanhado por:',MX,y+9,8.4,'b');
+  for(let i=0;i<nl;i++){B(MX+100,y-1,114,14,LG);T(r.acomp[i]||'',MX+157,y+9,8.2,'r','#000','c',110);for(const j of [0,1]){B(cx[j+1],y-1,cw[j+1],14,LG);T(r.conh[i+j*nl]||'',cx[j+1]+4,y+9,8.2,'r','#000','l',cw[j+1]-8)}y+=18}
+  y+=6;L(MX,y,PW-MX,y,1);T('Relação de empresas e mão de obra :',MX,y+13,9,'b');y+=20;
+  const col=(CW-28)/3,ne=Math.max(8,Math.ceil(r.emp.length/3));
+  for(let c=0;c<3;c++){const x=MX+c*(col+14),a=col*.66;B(x,y,col,25,G);T('Subempreiteiros',x+a/2,y+15,8.2,'b','#fff','c');T('N.º',x+a+(col-a)/2,y+10,8.2,'b','#fff','c');T('Trabalhadores',x+a+(col-a)/2,y+20,8,'b','#fff','c',col-a-3);
+    for(let i=0;i<ne;i++){const e=r.emp[c*ne+i],q=y+25+i*16;if(e){T(e.n,x+2,q+11,8.6,'r','#000','l',a-4);T(e.q,x+a+(col-a)/2,q+11,8.6,'r','#000','c')}L(x,q+16,x+col,q+16,.6);L(x+a,q,x+a,q+16,.6)}}
+  y+=25+ne*16+12;const tot=r.emp.reduce((a,e)=>a+(+e.q||0),0);T('Total de trabalhadores: '+tot,PW-MX,y+2,8.8,'b','#000','r');y+=10;
+  L(MX,y,PW-MX,y,1);T('Relação de equipamentos :',MX,y+13,9,'b');y+=20;const nq=Math.max(7,Math.ceil(r.eq.length/3));
+  for(let c=0;c<3;c++){const x=MX+c*(col+14);B(x,y,col,15,G);T('Equipamentos',x+col/2,y+10.5,8.2,'b','#fff','c');for(let i=0;i<nq;i++){const q=y+15+i*17;T(r.eq[c*nq+i]||'',x+2,q+12,8.6,'r','#000','l',col-4);L(x,q+17,x+col,q+17,.6)}}
+  y+=15+nq*17+10;L(MX,y,PW-MX,y,1);
+  /* --- página 2 --- */
+  page();const hw=252,gx=CW-hw;
+  const cols=(x,yy)=>{B(x+hw-88,yy,88,14,G);['N/A','M','S','B'].forEach((t,i)=>T(t,x+hw-77+i*22,yy+10,7.6,'b','#fff','c'))};
+  const lista=(l,x,yy,rh)=>{for(const e of l){if(isHead(e)){yy+=rh*.35;T(e[0],x+18,yy+9,8.8,'b','#000','r');T(e[1],x+22,yy+9,8.8,'b')}
+      else{if(e[2]===1)T(e[1],x+hw-94,yy+9,8.2,'i','#000','r');else{T(e[0].replace('b',''),x+18,yy+9,8.2,'r','#000','r');T(e[1],x+22,yy+9,8.2,'r','#000','l',hw-114)}
+        if(e[2]!==0)['N/A','M','S','B'].forEach((v,i)=>box(x+hw-77+i*22,yy+9.5,(r.ck[e[0]]||[]).includes(v)))}yy+=rh}return yy};
+  cols(MX,y);cols(MX+gx,y);const y1=lista(CK[0],MX,y+14,13.1),y2=lista(CK[1],MX+gx,y+14,13.1);y=Math.min(y1+16,PH-80);
+  T('Observações:',MX+6,y,8.2,'b');[['N/A','Não aplicável'],['B','Boas condições, não é necessária intervenção'],['S','Satisfatórias, condições podem ser melhoradas'],['M','Más condições. É necessária a intervenção']].forEach(([a,b],i)=>{T(a+' - ',MX+64,y+i*10.5,8.2);T(b,MX+64+tw(a+' - ','r',8.2),y+i*10.5,8.2,'i')});y=Math.min(Math.max(y+37,y2+8),PH-40);L(MX,y,PW-MX,y,1);
+  /* --- página 3 --- */
+  page();cols(MX,y);cols(MX+gx,y);lista(CK3[0],MX,y+14,15);y=lista(CK3[1],MX+gx,y+14,15)+10;
+  T('12',MX+18,y+9,9,'b','#000','r');T('Trabalhos c/ riscos especiais (DL 273/2003)',MX+22,y+9,9,'b');y+=14;
+  const rc=[24,146,23,23,23,23,132,129],rx=rc.reduce((a,v)=>[...a,a.at(-1)+v],[MX]);
+  B(MX+24,y,CW-24,13,G);['Actividade','N/A','B','M','A','Comentário','Acção'].forEach((t,i)=>T(t,(rx[i+1]+rx[i+2])/2,y+9.3,7.6,'b','#fff','c'));const ry=y;y+=13;
+  RK.forEach((n,i)=>{const k='12.'+(i+1),v=r.rk[k]||{v:'',c:'',a:''},c1=wrap(v.c,'r',7.8,126),c2=wrap(v.a,'r',7.8,123),h=Math.max(17,Math.max(c1.length,c2.length)*9.5+6);
+    T(k,MX+12,y+h/2+3,8.2,'r','#000','c');T(n,rx[1]+3,y+h/2+3,8.2);['N/A','B','M','A'].forEach((o,j)=>{if(v.v===o)T('x',rx[j+2]+11.5,y+h/2+3,9,o==='A'?'b':'r','#000','c')});
+    c1.forEach((t,j)=>T(t,rx[6]+3,y+(h-c1.length*9.5)/2+8+j*9.5,7.8));c2.forEach((t,j)=>T(t,rx[7]+3,y+(h-c2.length*9.5)/2+8+j*9.5,7.8));y+=h;L(MX,y,PW-MX,y,.6)});
+  for(const q of rx.slice(1,-1))L(q,ry,q,y,.6);
+  y+=16;T('Observações:',MX+50,y,8.2,'b');let ox=MX+108;[['N/A','Não aplicável'],['B','Risco Baixo'],['M','Risco Médio'],['A','Risco Alto/Elevado']].forEach(([a,b])=>{T(a+' - ',ox,y,8.2);T(b,ox+tw(a+' - ','r',8.2),y,8.2,'i');ox+=94});
+  y+=7;L(MX,y,PW-MX,y,.8);y+=13;T('ANEXOS:',MX+66,y,8.4,'b');T('Lista de Anomalias / Recomendações',MX+134,y,8.4);box(MX+290,y+1,r.items.length>0);T('Relatório Fotográfico',MX+340,y,8.4);box(MX+436,y+1,itens(r).some(i=>i.ph.length));
+  y+=14;const sh=74,sw=(CW-24)/4;L(MX,y,PW-MX,y,1);B(MX,y,24,sh,G);g.push({k:'v',x:MX+10.5,y:y+sh/2,s:7.2,f:'b',c:'#fff',t:'TOMEI',l:tw('TOMEI','b',7.2)},{k:'v',x:MX+19,y:y+sh/2,s:7.2,f:'b',c:'#fff',t:'CONHECIMENTO',l:tw('CONHECIMENTO','b',7.2)});
+  [['Coordenador de Segurança',r.ass.coord],['Fiscalização da Empreitada',r.ass.fisc],['Director de Obra da Empreitada (CC)',r.ass.dir],['Técnicos de Segurança da Empreitada',r.ass.tec]].forEach(([t,n],i)=>{const x=MX+24+i*sw;T(t,x+sw/2,y+13,7.8,'b','#000','c',sw-6);L(x,y+19,x+sw,y+19,.7);T('Nome:',x+3,y+30,7.8);T(n,x+28,y+30,7.8,'r','#000','l',sw-32);T('Assinatura:',x+3,y+42,7.8);T('Data:',x+sw-46,y+42,7.8);if(i===0&&r.sig){I(r.sig,x+3,y+44,sw-54,27);T(mm(r.sigTs),x+sw-46,y+54,7.6,'r','#000','l',44)}L(x+sw,y,x+sw,y+sh,.7)});
+  y+=sh;L(MX,y,PW-MX,y,1);
+  /* --- registos --- */
+  sub=true;page();
+  const sec=t=>{need(48);y+=4;B(MX,y,CW,15,GR);T(t,MX+3,y+11,9.4,'b');L(MX+3,y+12.6,MX+3+tw(MS(t),'b',9.4),y+12.6,.6);y+=20};
+  const flow=t=>{for(const p of String(t||'').split('\n')){
+      const im=p.match(/^\[imagem:\s*(\w+)\]/);if(im){const d=w.imgs&&w.imgs[im[1]];if(d){const s=Math.min(1,270/d[1],120/d[2]),a=d[1]*s,b=d[2]*s;need(b+8);I(d[0],PW/2-a/2,y,a,b);y+=b+8}continue}
+      if(!p.trim()){y+=6;continue}
+      const m=p[1]===' '&&'#*!_-'.includes(p[0])?p[0]:'',q=m?p.slice(2):p,f={'#':'b','*':'b','!':'b',_:'i'}[m]||'r',c=m==='!'?OR:'#000',ind=m==='-'?10:0;
+      const ls=wrap(q,f,8.8,CW-6-ind);if(m==='#'){need(34);y+=3}
+      ls.forEach((l,i)=>{need(12);if(m==='-'&&!i)T('•',MX+4,y+9,8.8);T(l,MX+3+ind,y+9,8.8,f,c);if(m==='#')L(MX+3,y+10.6,MX+3+tw(l,'b',8.8),y+10.6,.5);y+=11.6});y+=2.4}};
+  B(MX,y,CW,16,'#d9d9d9');T('REGISTOS:',MX+3,y+11.5,9.6,'b');y+=18;const X=r.tx;
+  sec('1.0 Documentação');flow(X.s10);
+  sec('1.1 Visita');flow('No dia da visita, encontravam-se em curso os seguintes trabalhos:');y+=3;flow(X.s11.split('\n').filter(Boolean).map(t=>'* '+t).join('\n'));
+  sec('1.2 Ações Preventivas e Oportunidades de Melhoria a realizar pelo empreiteiro:');flow(X.s12);
+  sec('1.3 Procedimentos Específicos de Segurança e Planos de Sinalização Temporária apresentados e validados');
+  const duas=(t,c,pre)=>{const l=t.split('\n').filter(Boolean),n=Math.ceil(l.length/2);for(let i=0;i<n;i++){need(12);[l[i],l[i+n]].forEach((v,j)=>v&&T(pre+v,MX+3+j*CW/2,y+9,8.8,'r',c,'l',CW/2-8));y+=11.8}y+=5};
+  duas(X.s13,'#000','');if(X.s13b.trim()){need(40);B(MX,y,CW/2-8,14,'#d9d9d9');B(MX+CW/2,y,CW/2,14,'#d9d9d9');T("PTRE'S a enviar",MX+3,y+10,8.8,'b');T("PTRE'S a enviar",MX+CW/2+3,y+10,8.8,'b');y+=16;duas(X.s13b,OR,'°  ')}
+  sec('1.4 Regras relativamente ao estaleiro:');flow(X.s14);sec('1.5 Análise a relatórios de acidentes de trabalho');flow(X.s15);sec('1.6 Não Conformidades');flow(X.s16);
+  /* --- anomalias por sítio --- */
+  page();const it=itens(r),K=[26,94,224,19,19,19,19,50,53],kx=K.reduce((a,v)=>[...a,a.at(-1)+v],[MX]),temS=it.some(i=>i.sitio);let ls=null;
+  for(let n=0;n<it.length;n++){const e=it[n],tp=tiposDe(e);
+    const cor=e.res?TIPO.R[2]:tp.includes('AN')?TIPO.AN[2]:tp.includes('OP')?TIPO.OP[2]:tp.includes('BP')?TIPO.BP[2]:'#777';
+    const ri=wrap(e.risco||'','r',8.4,K[1]-6),bl=[[e.ev,'r',8.6],[e.med,'b',8.6],[e.baseOn&&e.base?'Base legal: '+e.base:'','i',7.6],[r.atraso&&atrasado(e)?(e.orig?'Em aberto desde, pelo menos, ':'Em aberto desde ')+mm(e.desde)+'. Prazo ultrapassado.':'','b',7.6]].filter(q=>q[0]).flatMap(([t,f,s])=>wrap(t,f,s,K[2]-8).map(l=>[l,f,s]));
+    const bh=Math.max(26,ri.length*10.4+8,bl.length*10.6+8),fs=[];for(const id of e.ph){const p=e.fz?e.fz[id]:S.photos.find(k=>k.id===id);if(p)try{fs.push([await fotoFinal(p),p])}catch(x){}}
+    const rows=[];if(fs.length){const per=fs.length===4?2:Math.min(3,fs.length);for(let i=0;i<fs.length;i+=per)rows.push(fs.slice(i,i+per))}
+    const lay=rows.map(q=>{const gap=8,ar=q.reduce((a,[f])=>a+f.w/f.h,0),mh=q.length===1?225:190,h=Math.min(mh,(CW-20-gap*(q.length-1))/ar);return{h,ws:q.map(([f])=>f.w/f.h*h),q,gap}});
+    const strip=temS&&(e.sitio||'')!==ls,sh2=strip?22:0,cab=()=>{B(MX,y,CW,25,G);['N.º','RISCO','EVIDÊNCIA / MEDIDAS A IMPLEMENTAR'].forEach((t,i)=>T(t,(kx[i]+kx[i+1])/2,y+16,8,'b','#fff','c'));T('TIPO',(kx[3]+kx[7])/2,y+9,7.6,'b','#fff','c');L(kx[3],y+12,kx[7],y+12,.5,'#fff');['AN','OP','BP','R'].forEach((t,i)=>T(t,(kx[3+i]+kx[4+i])/2,y+21,7.6,'b','#fff','c'));T('PRAZO',(kx[7]+kx[8])/2,y+16,8,'b','#fff','c');T('RESPONSÁVEL',(kx[8]+kx[9])/2,y+16,7,'b','#fff','c',51);for(const q of kx.slice(1,-1))L(q,q>kx[3]&&q<kx[7]?y+12:y,q,y+25,.5,'#fff');y+=25};
+    if(lay.length===1){const o=lay[0],av=PH-52-y-sh2-25-bh-18;if(av<o.h&&av>=135){o.ws=o.ws.map(v=>v*av/o.h);o.h=av}}
+    need(sh2+25+bh+(lay[0]?lay[0].h+16:8));
+    if(strip){B(MX,y,CW,16,GR);T((e.sitio||'Sem sítio indicado').toUpperCase(),MX+4,y+11.4,9,'b');y+=20}ls=e.sitio||'';
+    cab();T(String(n+1),kx[0]+13,y+bh/2+3.5,10,'b','#000','c');ri.forEach((t,i)=>T(t,(kx[1]+kx[2])/2,y+(bh-ri.length*10.4)/2+8+i*10.4,8.4,'r','#000','c'));
+    bl.forEach(([t,f,s],i)=>T(t,kx[2]+4,y+(bh-bl.length*10.6)/2+8+i*10.6,s,f));
+    ['AN','OP','BP','R'].forEach((t,i)=>{if(tp.includes(t)||t==='R'&&(e.res||parcial(e)))T('X',(kx[3+i]+kx[4+i])/2,y+bh/2+4.5,13,'b','#000','c')});
+    wrap(e.prazo||'','r',8.4,46).forEach((t,i,a)=>T(t,(kx[7]+kx[8])/2,y+(bh-a.length*10)/2+8+i*10,8.4,'r','#000','c'));T(e.resp||'',(kx[8]+kx[9])/2,y+bh/2+3,8.6,'b','#000','c',50);
+    for(const q of kx)L(q,y,q,y+bh,.4,'#bbb');y+=bh;L(MX,y,PW-MX,y,.5,'#999');y+=6;
+    for(const o of lay){need(o.h+8);let x=MX+(CW-o.ws.reduce((a,b)=>a+b,0)-o.gap*(o.ws.length-1))/2;o.q.forEach(([f,p],i)=>{const c=p.frame==='azul'?TIPO.R[2]:cor;I(f.src,x,y,o.ws[i],o.h);B(x,y,o.ws[i],o.h,null,c,2.6);x+=o.ws[i]+o.gap});y+=o.h+8}
+    y+=8}
+  if(!it.length){T('Não foram registadas anomalias nesta visita.',MX,y+10,9.4);y+=24}
+  /* --- legenda --- */
+  need(178);T('Legenda:',MX,y+9,9);y+=14;const lc=[62,96,275,90],lx=lc.reduce((a,v)=>[...a,a.at(-1)+v],[MX]),ly=y;B(MX,y,CW,20,'#99cc00');['','TIPO','RISCO','PRAZO DA CORREÇÃO'].forEach((t,i)=>T(t,(lx[i]+lx[i+1])/2,y+13,8.6,'b','#fff','c',lc[i]-4));y+=20;
+  for(const [a,b,c,d,co] of [['--','BP - Boa prática','','--','#00a650'],['C – Crítica','OM – Oportunidade de melhoria','Risco para pessoas e instalações. Deve ser programada de imediato a sua resolução.','Correção no prazo máximo de 3 dias','#e65c00'],['P – Perigosa','AN - Anomalia','Risco elevado para pessoas e instalações. Requer a suspensão imediata dos trabalhos na zona em questão','Correção imediata','#c00000'],['--','R - Resolvido','--','--','#0a8fd0']]){const z=[a,b,c,d].map((t,i)=>wrap(t,'b',8.4,lc[i]-6)),h=Math.max(...z.map(q=>q.length))*10.4+9;z.forEach((q,i)=>q.forEach((t,j)=>T(t,lx[i]+3,y+(h-q.length*10.4)/2+8+j*10.4,8.4,'b',co)));y+=h;L(MX,y,PW-MX,y,.6)}
+  for(const q of lx.slice(1,-1))L(q,ly+20,q,y,.6);y+=14;L(MX,y,PW-MX,y,.8);y+=12;let zx=MX;for(const [t,f] of [['Legenda - ','r'],['AN','b'],[' - Anomalia registada; ','r'],['OP','b'],[' - Oportunidade de melhoria; ','r'],['BP','b'],[' - Boa prática registada; ','r'],['R','b'],[' - Resolvido','r']]){T(t,zx,y,8.4,f);zx+=tw(MS(t),f,8.4)}
+  P.forEach((q,i)=>{g=q;T('M.CR.035, Rev. 1, 08-06-2012',MX+20,PH-26,7.4);T((i+1)+'/'+P.length,PW-MX-20,PH-26,7.4,'r','#000','r');if(!r.sig)T('Rascunho por assinar',PW/2,PH-26,7.4,'r','#777','c')});
+  return P;
+}
+const FF={r:'',b:'font-weight="700"',i:'font-style="italic"',z:'font-weight="700" font-style="italic"'};
+function svgPag(ops,n,t){return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Página ${n} de ${t}" font-family="Helvetica,Arial,sans-serif">`+ops.map(o=>{const f=v=>v.toFixed(1);
+  if(o.k==='t')return o.t?`<text x="${f(o.x)}" y="${f(o.y)}" font-size="${o.s}" ${FF[o.f]} fill="${o.c}" textLength="${f(o.l)}" lengthAdjust="spacingAndGlyphs" xml:space="preserve">${esc(o.t)}</text>`:'';
+  if(o.k==='v')return `<text transform="translate(${f(o.x)} ${f(o.y)}) rotate(-90)" text-anchor="middle" font-size="${o.s}" ${FF[o.f]} fill="${o.c}">${esc(o.t)}</text>`;
+  if(o.k==='r')return `<rect x="${f(o.x)}" y="${f(o.y)}" width="${f(o.w)}" height="${f(o.h)}" fill="${o.fill||'none'}"${o.st?` stroke="${o.st}" stroke-width="${o.sw}"`:''}/>`;
+  if(o.k==='l')return `<path d="M${f(o.a)} ${f(o.b)}L${f(o.c)} ${f(o.d)}" stroke="${o.col}" stroke-width="${o.s}"/>`;
+  return `<image href="${esc(o.src)}" x="${f(o.x)}" y="${f(o.y)}" width="${f(o.w)}" height="${f(o.h)}" preserveAspectRatio="none"/>`}).join('')+'</svg>'}
+async function fazerPDF(P,titulo){
+  const {PDFDocument,StandardFonts:F,rgb,degrees}=PDFLib,d=await PDFDocument.create(),N={r:await d.embedFont(F.Helvetica),b:await d.embedFont(F.HelveticaBold),i:await d.embedFont(F.HelveticaOblique),z:await d.embedFont(F.HelveticaBoldOblique)},cache=new Map();
+  const C=h=>{const v=h.length===4?[...h.slice(1)].map(c=>c+c).join(''):h.slice(1);return rgb(parseInt(v.slice(0,2),16)/255,parseInt(v.slice(2,4),16)/255,parseInt(v.slice(4,6),16)/255)};
+  d.setTitle(titulo);d.setCreator('Segurança Ativa na Obra');
+  for(const ops of P){const p=d.addPage([PW,PH]);for(const o of ops){
+    if(o.k==='t')o.t&&p.drawText(o.t,{x:o.x,y:PH-o.y,size:o.s,font:N[o.f],color:C(o.c)});
+    else if(o.k==='v')p.drawText(o.t,{x:o.x,y:PH-o.y-o.l/2,size:o.s,font:N[o.f],color:C(o.c),rotate:degrees(90)});
+    else if(o.k==='r')p.drawRectangle({x:o.x,y:PH-o.y-o.h,width:o.w,height:o.h,...(o.fill?{color:C(o.fill)}:{}),...(o.st?{borderColor:C(o.st),borderWidth:o.sw}:{})});
+    else if(o.k==='l')p.drawLine({start:{x:o.a,y:PH-o.b},end:{x:o.c,y:PH-o.d},thickness:o.s,color:C(o.col)});
+    else{let e=cache.get(o.src);if(!e){const b=Uint8Array.from(atob(o.src.split(',')[1]),c=>c.charCodeAt(0));e=o.src.startsWith('data:image/png')?await d.embedPng(b):await d.embedJpg(b);cache.set(o.src,e)}p.drawImage(e,{x:o.x,y:PH-o.y-o.h,width:o.w,height:o.h})}}}
+  return new Blob([await d.save()],{type:'application/pdf'});
+}
+/* ---------- ecrã inicial: a obra desenhada, em ciclo de 15 segundos ---------- */
+const pessoa=(x,y,s,cap,vira,braco,extra='')=>`<g transform="translate(${x} ${y}) scale(${vira*s} ${s})"><ellipse cx="0" cy="1" rx="19" ry="3" fill="#121821" opacity=".16"/><path d="M-9-42-10-5h8l2-28 4 28h8L9-42z" fill="#26344d"/><path d="M0-33 4-5h8L9-42H1z" fill="#1b273d"/><path d="M-12-6h11v6h-11zM3-6h9q4 1 4 6H3z" fill="#121821"/><path d="M-12-74q12-6 24 0l1 34h-26z" fill="#ff7a00"/><path d="M4-76q5 0 8 2l1 34H5z" fill="#e36400"/><path d="M-12.500-52h25.400v5h-25.600z" fill="#f4f7d0"/><path d="M-9-75h4l1 23h-5zM5-76h4v24H5z" fill="#f4f7d0"/><path d="M-4-80h8v6h-8z" fill="#d79a70"/><circle cx="1" cy="-88" r="8.500" fill="#e9b48c"/><path d="M-9-90a10.500 10.500 0 0 1 20 0l5 1.500q1 2-1 2H-9.500z" fill="${cap}"/><path d="M4-99a10.500 10.500 0 0 1 7 9l5 1.500q1 2-1 2H6z" fill="#121821" opacity=".12"/>${braco}${extra}</g>`;
+const brTel='<path d="M-6-69 4-56 18-66" fill="none" stroke="#26344d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="-67" r="3.600" fill="#e9b48c"/><rect x="17" y="-79" width="7" height="14" rx="1.500" fill="#121821" transform="rotate(8 20 -72)"/>',brTrab='<path d="M-6-69 6-58 21-58" fill="none" stroke="#26344d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="-58" r="3.600" fill="#e9b48c"/>';
+function cena(){
+  const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  const laje=(y,w=440)=>`<path d="M250 ${y}h${w}v14H250z" fill="#a9b5c7"/><path d="M250 ${y+14}h${w}v5H250z" fill="#7f8da3"/>`;
+  const pilar=(x,y,h)=>`<path d="M${x} ${y}h20v${h}h-20z" fill="#bcc6d5"/><path d="M${x+13} ${y}h7v${h}h-7z" fill="#95a2b6"/>`;
+  return `<svg class="cena" viewBox="110 0 790 640" role="img" aria-label="Uma obra em corte. A coordenadora fotografa uma laje sem guarda-corpos, marca o risco, a proteção é montada e o relatório é assinado." preserveAspectRatio="xMaxYMax meet">
+  <defs><linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0fb"/><stop offset="1" stop-color="#f1f6ff"/></linearGradient><pattern id="fita" width="28" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><path d="M0 0h14v12H0z" fill="#ffc400"/><path d="M14 0h14v12H14z" fill="#121821"/></pattern></defs>
+  <path d="M-900-700H1500V640H-900z" fill="url(#ceu)"/><circle cx="196" cy="60" r="40" fill="#fff" opacity=".85"/>
+  <g class="c-nuv" fill="#fff" opacity=".8"><path d="M330 150q4-22 28-20 12-22 38-12 22-6 26 16 22 0 20 16z"/><path d="M-60 230q4-18 24-16 12-18 32-10 18-4 22 13 18 0 16 13z"/></g>
+  <path d="M-900 560V470h120v-50h90v80h80v-60h110v40h80v-60h120V430h90v-60h70v80h60v-40h90v60h70v-90h60v120h560v-70h60v-50h90v90h70v-50h80v130z" fill="#bccfee" opacity=".7"/>
+  <path d="M-900 556H1500V640H-900z" fill="#c9a77f"/><path d="M-900 556H1500v10H-900z" fill="#b08d65"/><path d="M-900 604q300-24 600 0t420 0 420 0 960-4v40H-900z" fill="#b99670"/>
+  <!-- grua -->
+  <g stroke="#d99f00" stroke-width="3" fill="none"><path d="M786 556V96M812 556V96" stroke="#f0b400" stroke-width="6"/>${rep(12,i=>`<path d="M786 ${134+i*36}l26-36M786 ${98+i*36}l26 36"/>`)}</g><path d="M768 546h62v12h-62z" fill="#7f8da3"/>
+  <g stroke="#d99f00" stroke-width="2.500" fill="none"><path d="M150 96H890M200 78H860" stroke="#f0b400" stroke-width="5"/>${rep(18,i=>`<path d="M${200+i*36} 78l18 18 18-18"/>`)}<path d="M799 40 230 78M799 40 870 78" stroke="#8b97ab" stroke-width="2"/></g><path d="M790 40h18v56h-18z" fill="#f0b400"/><path d="M780 98h30v26h-30z" fill="#fff" stroke="#7f8da3" stroke-width="2"/><path d="M784 102h12v12h-12z" fill="#7fb0ff"/><path d="M846 96h38v30h-38z" fill="#7f8da3"/>
+  <g class="c-car"><path d="M-9 94H9v8H-9z" fill="#121821"/><g class="c-pen"><path d="M-4 100V130M4 100V130" stroke="#4b5870" stroke-width="2"/><path d="M-9 128H9v13H-9z" fill="#ffc400"/><path d="M0 141v7q8 1 7 8t-8 6-6-6" fill="none" stroke="#4b5870" stroke-width="4" stroke-linecap="round"/></g></g>
+  <!-- edificio -->
+  ${rep(9,i=>`<path d="M${268+i*49} 236v-34m5 34v-40m5 40v-34" stroke="#a45b2f" stroke-width="2" fill="none"/><path d="M${264+i*49} 202h8M${269+i*49} 196h8M${274+i*49} 202h8" stroke="#ff7a00" stroke-width="5" stroke-linecap="round"/>`)}
+  ${[262,430,598].map(x=>pilar(x,255,116)+pilar(x,389,116)+`<path d="M${x} 255h20v6h-20zM${x} 389h20v6h-20z" fill="#6f7d94"/>`).join('')}
+  <path d="M282 389h148v116H282z" fill="#dfe6f0"/><path d="M282 389h148v10H282z" fill="#c2ccda"/><path d="M330 430h52v75h-52z" fill="#7f8da3"/>
+  ${laje(236)}${laje(371)}${laje(505,452)}<path d="M238 524h476v32H238z" fill="#8f9cb0"/>
+  <!-- andaime -->
+  <g stroke="#4b5870" stroke-width="4" fill="none"><path d="M158 556V184M236 556V184"/><path d="M158 500l78-60M158 366l78-60" stroke-width="2.500"/></g>${[500,366,240].map(y=>`<path d="M150 ${y}h94v7h-94z" fill="#b27a4f"/><path d="M150 ${y-7}h94v6h-94z" fill="#ffc400"/><path d="M156 ${y-29}h82M156 ${y-55}h82" stroke="#1d4ed8" stroke-width="4"/>`).join('')}
+  <path class="c-rede" d="M158 214h78v26h-78zM158 247h78v119h-78zM158 373h78v127h-78z" fill="#1d4ed8" opacity=".09"/>
+  ${pessoa(196,493,.92,'#ffc400',1,brTrab)}
+  ${pessoa(340,236,.92,'#1d4ed8',-1,brTrab)}
+  <!-- proteção que já existe -->
+  <g stroke="#ffc400" stroke-width="5" fill="none"><path d="M262 236v-57M368 236v-57M474 236v-57M580 236v-57M684 236v-57M262 181H686M262 208H686M262 232H686"/></g>
+  <!-- o risco -->
+  <g class="c-buraco"><path d="M612 371h78v-5h-78z" fill="url(#fita)"/></g>
+  <g class="c-guarda" stroke="#ffc400" stroke-width="6" fill="none" stroke-linecap="round"><path class="p1" d="M622 370v-62"/><path class="p2" d="M653 370v-62"/><path class="p3" d="M684 370v-62"/><path class="l1" d="M622 310h62"/><path class="l2" d="M622 339h62"/><path class="l3" d="M622 366h62" stroke="#121821"/></g>
+  ${pessoa(512,371,1.02,'#fff',1,brTel)}
+  <g class="c-visor" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M592 312v-22h22M698 290h22v22M720 384v22h-22M614 406h-22v-22"/></g>
+  <path class="c-flash" d="M592 290h128v116H592z" fill="#fff"/>
+  <path class="c-marca" d="M604 352c2-34 32-46 60-42s46 26 40 50-36 36-64 30-40-22-34-44" pathLength="1" fill="none" stroke="#e30613" stroke-width="6" stroke-linecap="round"/>
+  <g class="c-carimbo"><rect x="592" y="412" width="128" height="22" rx="4" fill="#121821"/><text x="656" y="427.500" text-anchor="middle" fill="#fff" font-size="11" font-weight="600" >${mm(hoje()).slice(0,5)} ${agora().slice(11)} · Piso -05</text></g>
+  <g class="c-ok"><circle cx="720" cy="290" r="21" fill="#1f9a45" stroke="#fff" stroke-width="4"/><path d="M711 291l6.500 6.500 12-13" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <!-- tapume -->
+  <path d="M-900 578H430v52H-900z" fill="#fff"/><path d="M-900 578H430v8H-900z" fill="url(#fita)"/>${rep(16,i=>`<path d="M${430-i*80} 578v58" stroke="#c3ccd9" stroke-width="3"/>`)}
+  ${SINAIS.map((s,i)=>`<g transform="translate(${150+i*80} 609) scale(.4)">${s[1]}</g>`).slice(0,4).join('')}
+  <!-- relatório -->
+  <g class="c-folha"><rect x="728" y="392" width="158" height="214" rx="6" fill="#121821" opacity=".18" transform="translate(5 7)"/><rect x="728" y="392" width="158" height="214" rx="6" fill="#fff"/><circle cx="866" cy="410" r="7" fill="#1f9a45"/><path d="M742 406h78v7h-78z" fill="#121821"/><path d="M742 422h130v9H742z" fill="#c6e0b4"/><g class="c-lin" stroke="#cfd6e0" stroke-width="5"><path d="M742 443h118" pathLength="1"/><path d="M742 455h96" pathLength="1"/></g><g class="c-foto"><rect x="742" y="468" width="130" height="66" fill="#cfe0fb" stroke="#e30613" stroke-width="4"/><path d="M746 512h122v8H746z" fill="#a9b5c7"/><path d="M822 511v-26M842 511v-26M862 511v-26M822 487h42M822 499h42" stroke="#ffc400" stroke-width="4"/><circle cx="780" cy="488" r="5" fill="#fff"/><path d="M774 494h12v18h-12z" fill="#ff7a00"/></g><path d="M742 584h92" stroke="#121821" stroke-width="1.500"/><path class="c-ass" d="M746 578c8-26 16-26 12-6s12-22 16-8 8 8 14-4 6 14 14 4 10-8 18-2 10-4 14-6" pathLength="1" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"/></g>
+  </svg>`}
+/* sinais: obrigação (azul) e perigo (amarelo), desenho próprio */
+const ob=g=>`<circle r="44" fill="#1d4ed8"/><circle r="41" fill="none" stroke="#fff" stroke-width="2"/><g fill="#fff">${g}</g>`;
+const SINAIS=[
+ ['Capacete',ob('<path d="M-26 8a26 26 0 0 1 52 0v4h-52z"/><path d="M-31 14h62v7h-62z"/><path d="M-6-22H6V2H-6z" fill="#1d4ed8"/><path d="M-3-24H3V4H-3z"/>'),'8.1'],
+ ['Colete refletor',ob('<path d="M-22-24-8-28 0-12 8-28 22-24V28H-22z"/><path d="M-22 4h44v7h-44zM-22 16h44v5h-44z" fill="#1d4ed8"/><path d="M-1.500-10h3v38h-3z" fill="#1d4ed8"/>'),'8.2'],
+ ['Sapatos de segurança',ob('<path d="M-20-26H2V-2q4 8 16 9 10 2 10 11H-20z"/><path d="M-22 21h52v6h-52z"/><path d="M4-10l-10 0M5-4l-10 0" stroke="#1d4ed8" stroke-width="3"/>'),'8.3'],
+ ['Luvas de trabalho',ob('<path d="M-16 28V-8q0-4 3.500-4t3.500 4v8-22q0-4 3.500-4t3.500 4v20-24q0-4 3.500-4t3.500 4v24-18q0-4 3.500-4t3.500 4V8l5-8q3-4 6-2t1 6L16 18v10z"/>'),'8.3b']
+];
+const PASSO4=[['Fotografar','Data, hora e sítio ficam na imagem'],['Marcar','Desenha e escreve sobre a fotografia'],['Resolver','Risco, medida, prazo e artigo'],['Assinar','O relatório sai pronto a conferir']];
+const PERIGO='<path d="M0-34 38 32H-38z" fill="#ffc400" stroke="#121821" stroke-width="6" stroke-linejoin="round"/><path d="M-3.500-12h7l-1.500 24h-4z" fill="#121821"/><circle cy="20" r="4" fill="#121821"/>';
+VISTA.inicio=()=>{const w=W(),h=new Date().getHours(),n=(w?.base.ass.coord||'').split(' ')[0],ab=w?regW().filter(aberta):[],at=ab.filter(atrasado),d=w&&rascunho(),nr=w?(d?d.num:(ultimo()?.num||0)+1):0,u=w&&ultimo();
+  const est={B:['Boas condições','BP'],S:['Satisfatório','OP'],M:['Más condições','AN'],'N/A':['Não aplicável','mut']};
+  return `<section class="ini"><div class="fx" aria-hidden="true"></div><div class="ini-t"><p class="ola">${h<6||h>=20?'Boa noite':h<13?'Bom dia':'Boa tarde'}${n?', '+esc(n):''}</p><h1>A obra em segurança, da fotografia à assinatura.</h1>
+  ${w?`<p class="lead">${esc(w.curto||w.nome)}. ${d?`O relatório n.º ${nr} está em preparação.`:`O próximo relatório é o n.º ${nr}.`}</p><div class="row"><button class="btn p big" data-a="vai" data-v="captura">${ic('captura')}Registar no local</button><button class="btn big" data-a="${d?'continuar':'gerar'}">${ic('relatorio')}${d?'Continuar relatório':'Gerar relatório'}</button></div>
+  <button class="alerta ${at.length?'':'ok'}" data-a="verAtraso"><svg viewBox="-46 -42 92 84" aria-hidden="true">${at.length?PERIGO:'<circle r="38" fill="#1f9a45"/><path d="M-16 1-4 13 18-11" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'}</svg><span><b>${at.length?pl(at.length,'anomalia fora do prazo','anomalias fora do prazo'):'Nada fora do prazo'}</b>${pl(ab.length,'anomalia em aberto','anomalias em aberto')} nesta obra</span></button>`
+  :`<p class="lead">Regista a segurança da obra durante a semana. O relatório de visita sai no modelo M.CR.035, com as fotografias no lugar.</p><div class="row"><button class="btn p big" data-a="importar">Abrir ficheiro da obra</button><button class="btn big" data-a="novaObra">Criar obra nova</button></div><p class="mut sm">O ficheiro da obra traz as empresas, os textos, a lista de verificação e as anomalias em aberto.</p>`}</div><div class="ini-c">${cena()}</div></section>
+  <section class="p4" aria-label="Como funciona">${PASSO4.map(([a,b],i)=>`<div class="p4-${i+1}"><i></i><b>${a}</b><span>${b}</span></div>`).join('')}</section>
+  ${u?`<section class="sinais"><div class="sit"><h2>Proteções individuais</h2><span class="mut">Estado no relatório n.º ${u.num}</span></div><div class="sn">${SINAIS.map(([t,g,k])=>{const v=(u.ck[k]||[]),e=est[v.includes('M')?'M':v[0]]||['Por verificar','mut'];return `<div><svg viewBox="-46 -46 92 92" aria-hidden="true">${g}</svg><span><b>${t}</b><em class="${e[1]}">${e[0]}</em></span></div>`}).join('')}</div></section>`:''}`};
+A.verAtraso=()=>{U.ss=S.regs.some(r=>r.w===S.cur&&atrasado(r))?'atraso':'semana';vai('semana')};
+</script>
+</body>
+</html>
