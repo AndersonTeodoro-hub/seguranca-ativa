@@ -213,7 +213,7 @@ dialog .df{position:sticky;bottom:0;background:var(--panel);border-top:1px solid
 /* ciclo da cena: 15 s */
 .c-visor,.c-guarda path,.c-ok{transform-box:fill-box}
 .c-nuv{animation:nuv 60s linear infinite alternate}@keyframes nuv{to{transform:translateX(120px)}}
-.c-car{transform:translate(560px,0);animation:car 15s ease-in-out infinite}@keyframes car{0%,100%{transform:translate(560px,0)}45%,55%{transform:translate(330px,0)}}
+.c-car{transform:translate(560px,0);animation:car 15s ease-in-out infinite}@keyframes car{0%,100%{transform:translate(560px,0)}45%,55%{transform:translate(450px,0)}}
 .c-pen{transform-origin:0 98px;animation:pen 3.75s ease-in-out infinite alternate}@keyframes pen{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}
 .c-visor{transform-origin:50% 50%;animation:visor 15s infinite}@keyframes visor{0%,5%{opacity:0;transform:scale(1.5)}11%,34%{opacity:1;transform:none}38%,100%{opacity:0;transform:none}}
 .c-flash{animation:flash 15s infinite}@keyframes flash{0%,13%{opacity:0}14%{opacity:.95}18%,100%{opacity:0}}
@@ -239,6 +239,7 @@ dialog .df{position:sticky;bottom:0;background:var(--panel);border-top:1px solid
 @media (prefers-reduced-motion:reduce){.c-visor,.c-flash,.c-marca,.c-buraco{opacity:0}.p4 i{transform:none}}
 @media(max-width:1080px){.ini{grid-template-columns:1fr}.ini-c{order:-1;min-height:0;aspect-ratio:790/600}.sn{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.ini-t{padding:24px 18px 22px;gap:14px}.ini-t .btn{width:100%}.p4{grid-template-columns:repeat(2,minmax(0,1fr))}.sn>div{gap:10px}.sn svg{width:48px;height:48px}.sn b{font-size:15px}}
+.app.vazia{grid-template-columns:minmax(0,1fr)}.app.vazia .rail{display:none}
 </style>
 </head>
 <body>
@@ -522,7 +523,7 @@ const GRUPO={inicio:'Obra',relatorio:'Relatórios',saber:'Apoio',obra:'Gestão'}
 /* ---------- vistas ---------- */
 function render(){
   const w=W(),m=matchMedia('(max-width:760px)').matches;
-  $('#rail').innerHTML=w?NAV.map(([k,n,s])=>`${GRUPO[k]?`<h6>${GRUPO[k]}</h6>`:''}<button data-a="vai" data-v="${k}" ${U.v===k?'aria-current="page"':''}>${ic(k)}<span>${m&&s?s:n}</span></button>`).join('')+`<span class="gap"></span><small>${S.backup?'Última cópia de segurança: '+mm(S.backup)+'.':'Ainda sem cópia de segurança.'}</small>`:'';
+  $('.app').classList.toggle('vazia',!w);$('#rail').innerHTML=w?NAV.map(([k,n,s])=>`${GRUPO[k]?`<h6>${GRUPO[k]}</h6>`:''}<button data-a="vai" data-v="${k}" ${U.v===k?'aria-current="page"':''}>${ic(k)}<span>${m&&s?s:n}</span></button>`).join('')+`<span class="gap"></span><small>${S.backup?'Última cópia de segurança: '+mm(S.backup)+'.':'Ainda sem cópia de segurança.'}</small>`:'';
   $('#obraSel').hidden=!w;$('#selObra').innerHTML=S.works.map(x=>`<option value="${esc(x.id)}" ${x.id===S.cur?'selected':''}>${esc(x.curto||x.nome)}</option>`).join('')+'<option value="+">Nova obra…</option>';
   $('#view').innerHTML=w?VISTA[U.v]():VISTA.inicio();
   if(U.v==='relatorio'&&w)depoisRel();
@@ -882,7 +883,7 @@ function cena(){
   <!-- grua -->
   <g stroke="#d99f00" stroke-width="3" fill="none"><path d="M786 556V96M812 556V96" stroke="#f0b400" stroke-width="6"/>${rep(12,i=>`<path d="M786 ${134+i*36}l26-36M786 ${98+i*36}l26 36"/>`)}</g><path d="M768 546h62v12h-62z" fill="#7f8da3"/>
   <g stroke="#d99f00" stroke-width="2.500" fill="none"><path d="M150 96H890M200 78H860" stroke="#f0b400" stroke-width="5"/>${rep(18,i=>`<path d="M${200+i*36} 78l18 18 18-18"/>`)}<path d="M799 40 230 78M799 40 870 78" stroke="#8b97ab" stroke-width="2"/></g><path d="M790 40h18v56h-18z" fill="#f0b400"/><path d="M780 98h30v26h-30z" fill="#fff" stroke="#7f8da3" stroke-width="2"/><path d="M784 102h12v12h-12z" fill="#7fb0ff"/><path d="M846 96h38v30h-38z" fill="#7f8da3"/>
-  <g class="c-car"><path d="M-9 94H9v8H-9z" fill="#121821"/><g class="c-pen"><path d="M-4 100V130M4 100V130" stroke="#4b5870" stroke-width="2"/><path d="M-9 128H9v13H-9z" fill="#ffc400"/><path d="M0 141v7q8 1 7 8t-8 6-6-6" fill="none" stroke="#4b5870" stroke-width="4" stroke-linecap="round"/></g></g>
+  <g class="c-car"><path d="M-9 94H9v8H-9z" fill="#121821"/><g class="c-pen"><path d="M-4 100V112M4 100V112" stroke="#4b5870" stroke-width="2"/><path d="M-9 110H9v13H-9z" fill="#ffc400"/><path d="M0 123v5q7 1 6 7t-7 5-5-5" fill="none" stroke="#4b5870" stroke-width="4" stroke-linecap="round"/></g></g>
   <!-- edificio -->
   ${rep(9,i=>`<path d="M${268+i*49} 236v-34m5 34v-40m5 40v-34" stroke="#a45b2f" stroke-width="2" fill="none"/><path d="M${264+i*49} 202h8M${269+i*49} 196h8M${274+i*49} 202h8" stroke="#ff7a00" stroke-width="5" stroke-linecap="round"/>`)}
   ${[262,430,598].map(x=>pilar(x,255,116)+pilar(x,389,116)+`<path d="M${x} 255h20v6h-20zM${x} 389h20v6h-20z" fill="#6f7d94"/>`).join('')}
